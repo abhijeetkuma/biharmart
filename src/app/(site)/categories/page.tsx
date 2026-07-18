@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { cardClass, containerClass } from "@/lib/siteUi";
+import connectionPool from "../../../../db";
+
+type Category = {
+  id: number;
+  name: string;
+  shop_count: number;
+};
+
+export default async function Categories() {
+  const result = await connectionPool.query(`
+    select c.id, c.name, count(s.id)::int as shop_count
+    from categories c
+    left join shops s on s.category_id = c.id
+    group by c.id, c.name
+    order by c.name
+  `);
+  const categories: Category[] = result.rows;
+
+  return (
+    <div className={`${containerClass} py-10 sm:py-14`}>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-black">Categories</h1>
+        <p className="text-sm text-gray-600 mt-1">
+          {categories.length} categor{categories.length === 1 ? "y" : "ies"}
+        </p>
+      </div>
+
+      {categories.length === 0 ? (
+        <div className={`${cardClass} p-12 text-center text-gray-600`}>No categories added yet.</div>
+      ) : (
+        <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              href={`/categories/${category.id}`}
+              className={`${cardClass} px-4 py-6 text-center hover:border-gray-400 hover:shadow-sm transition-all`}
+            >
+              <p className="font-medium text-black">{category.name}</p>
+              <p className="text-xs text-gray-500 mt-1">
+                {category.shop_count} listing{category.shop_count <= 1 ? "" : "s"}
+              </p>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import AdminSidebar from "@/components/AdminSidebar";
+import ShopForm from "@/components/ShopForm";
+import connectionPool from "../../../../../../db";
+
+type Category = {
+  id: number;
+  name: string;
+};
+
+export default async function EditShopPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const session = await getSession();
+  if (!session) redirect("/admin/login");
+
+  const { id } = await params;
+  const { error } = await searchParams;
+
+  const [shopResult, categoriesResult, imagesResult] = await Promise.all([
+    connectionPool.query("select * from shops where id = $1", [id]),
+    connectionPool.query("select id, name from categories order by name"),
+    connectionPool.query(
+      "select id, image_url, is_primary from shop_images where shop_id = $1 order by is_primary desc, id asc",
+      [id]
+    ),
+  ]);
+
+  const shop = shopResult.rows[0];
+  if (!shop) notFound();
+
+  const categories: Category[] = categoriesResult.rows;
+  const images: { id: number; image_url: string; is_primary: boolean }[] = imagesResult.rows;
+
+  return (
+    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
+      <AdminSidebar />
+      <main className="flex-1 p-8">
+        <div className="max-w-2xl mx-auto">
+          <Link href="/admin/shops" className="text-sm text-violet-600 hover:underline">
+            &larr; Back to Shops List
+          </Link>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2 mb-6">Edit Shop</h1>
+          {error && (
+            <p className="rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-600 dark:text-red-400 mb-4">
+              {error}
+            </p>
+          )}
+
+          {images.length > 0 && (
+            <div className="flex gap-3 mb-6 flex-wrap">
+              {images.map((image) => (
+                <div key={image.id} className="relative group">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={image.image_url}
+                    alt={shop.name}
+                    className="h-20 w-20 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
+                  />
+                  {image.is_primary && (
+                    <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                      Primary
+                    </span>
+                  )}
+                  <form
+                    action={`/api/admin/shop-images/${image.id}`}
+                    method="POST"
+                    className="absolute -top-2 -right-2"
+                  >
+                    <button
+                      type="submit"
+                      aria-label="Delete image"
+                      title="Delete image"
+                      className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-500"
+                    >
+                      &times;
+                    </button>
+                  </form>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <ShopForm
+            categories={categories}
+            action={`/api/admin/shops/${shop.id}`}
+            submitLabel="Update Shop"
+            values={{
+              name: shop.name,
+              description: shop.description,
+              category_id: shop.category_id,
+              address: shop.address,
+              city: shop.city,
+              state: shop.state,
+              pincode: shop.pincode,
+              phone: shop.phone,
+              email: shop.email,
+              opening_time: shop.opening_time,
+              closing_time: shop.closing_time,
+              days_open: shop.days_open,
+              meta_title: shop.meta_title,
+              meta_description: shop.meta_description,
+              meta_keywords: shop.meta_keywords,
+            }}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}

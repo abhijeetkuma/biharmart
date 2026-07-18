@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { badgeClass, cardClass } from "@/lib/siteUi";
+
+export type ShopCardData = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string | null;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  phone: string | null;
+  category_name: string | null;
+  primary_image: string | null;
+};
+
+export default function ShopCard({ shop }: { shop: ShopCardData }) {
+  return (
+    <Link
+      href={`/shops/${shop.slug}`}
+      className={`${cardClass} overflow-hidden flex flex-col hover:shadow-md hover:border-gray-400 transition-all`}
+    >
+      {shop.primary_image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={shop.primary_image} alt={shop.name} className="h-44 w-full object-cover" />
+      ) : (
+        <div className="h-44 w-full bg-gray-100" />
+      )}
+      <div className="p-4 flex flex-col gap-2 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="font-semibold text-lg leading-snug text-black">{shop.name}</h2>
+          {shop.category_name && <span className={`${badgeClass} shrink-0`}>{shop.category_name}</span>}
+        </div>
+        {shop.description && <p className="text-sm text-gray-600 line-clamp-2">{shop.description}</p>}
+        <div className="mt-auto pt-2 flex flex-col gap-0.5">
+          {(shop.address || shop.city) && (
+            <p className="text-sm text-gray-600">
+              {[shop.address, shop.city, shop.state].filter(Boolean).join(", ")}
+            </p>
+          )}
+          {shop.phone && <p className="text-sm text-gray-600">{shop.phone}</p>}
+        </div>
+      </div>
+    </Link>
+  );
+}
