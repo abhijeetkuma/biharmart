@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { badgeClass, cardClass, containerClass } from "@/lib/siteUi";
+import ShopViewTracker from "@/components/ShopViewTracker";
 import connectionPool from "../../../../../db";
 
 type Shop = {
@@ -22,6 +23,7 @@ type Shop = {
   meta_description: string | null;
   meta_keywords: string | null;
   category_name: string | null;
+  views_count: number;
 };
 
 type ShopImage = {
@@ -90,6 +92,7 @@ export default async function ShopDetailPage({
 
   return (
     <div className={`${containerClass} py-10 sm:py-14 max-w-3xl`}>
+      <ShopViewTracker slug={shop.slug} />
       <Link href="/shops" className="text-sm font-medium text-black hover:underline">
         &larr; Back to Shops
       </Link>
@@ -98,6 +101,10 @@ export default async function ShopDetailPage({
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-black">{shop.name}</h1>
         {shop.category_name && <span className={badgeClass}>{shop.category_name}</span>}
       </div>
+
+      <p className="mt-1 text-xs text-gray-500">
+        {shop.views_count} view{shop.views_count === 1 ? "" : "s"}
+      </p>
 
       {images.length > 0 && (
         <div className="mt-6">

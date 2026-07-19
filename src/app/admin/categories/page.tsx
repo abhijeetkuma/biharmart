@@ -8,13 +8,14 @@ import connectionPool from "../../../../db";
 type Category = {
   id: number;
   name: string;
+  status: string;
 };
 
 export default async function CategoriesListPage() {
   const session = await getSession();
   if (!session) redirect("/admin/login");
 
-  const result = await connectionPool.query("select id, name from categories order by name");
+  const result = await connectionPool.query("select id, name, status from categories order by name");
   const categories: Category[] = result.rows;
 
   return (
@@ -42,6 +43,7 @@ export default async function CategoriesListPage() {
                 <tr className="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   <th className="py-3 px-4">ID</th>
                   <th className="py-3 px-4">Name</th>
+                  <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -53,6 +55,17 @@ export default async function CategoriesListPage() {
                   >
                     <td className="py-3 px-4 text-slate-500">{category.id}</td>
                     <td className="py-3 px-4 font-medium text-slate-900 dark:text-white">{category.name}</td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          category.status === "A"
+                            ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
+                            : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                        }`}
+                      >
+                        {category.status === "A" ? "Active" : "Inactive"}
+                      </span>
+                    </td>
                     <td className="py-3 px-4 text-right">
                       <Link
                         href={`/admin/categories/${category.id}/edit`}

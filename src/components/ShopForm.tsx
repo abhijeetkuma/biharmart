@@ -5,10 +5,17 @@ type Category = {
   name: string;
 };
 
+type Market = {
+  id: number;
+  name: string;
+};
+
 export type ShopFormValues = {
   name?: string;
   description?: string;
   category_id?: number | null;
+  market_id?: number | null;
+  status?: string;
   address?: string;
   city?: string;
   state?: string;
@@ -40,11 +47,13 @@ function SectionCard({ title, children }: { title: string; children: React.React
 
 export default function ShopForm({
   categories,
+  markets,
   action,
   values = {},
   submitLabel = "Save Shop",
 }: {
   categories: Category[];
+  markets: Market[];
   action: string;
   values?: ShopFormValues;
   submitLabel?: string;
@@ -76,6 +85,26 @@ export default function ShopForm({
                 {category.name}
               </option>
             ))}
+          </select>
+        </label>
+
+        <label className={labelClass}>
+          Market
+          <select name="market_id" defaultValue={values.market_id ?? ""} className={inputClass}>
+            <option value="">Select market</option>
+            {markets.map((market) => (
+              <option key={market.id} value={market.id}>
+                {market.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className={labelClass}>
+          Status
+          <select name="status" defaultValue={values.status ?? "A"} className={inputClass}>
+            <option value="A">Active</option>
+            <option value="D">Inactive</option>
           </select>
         </label>
       </SectionCard>
@@ -149,13 +178,19 @@ export default function ShopForm({
       <SectionCard title="SEO">
         <label className={labelClass}>
           Meta Title
-          <input name="meta_title" defaultValue={values.meta_title} className={inputClass} />
+          <input
+            name="meta_title"
+            placeholder="auto-generated from name/address if left blank"
+            defaultValue={values.meta_title}
+            className={inputClass}
+          />
         </label>
         <label className={labelClass}>
           Meta Description
           <textarea
             name="meta_description"
             rows={2}
+            placeholder="auto-generated from description/address/pincode/phone if left blank"
             defaultValue={values.meta_description}
             className={inputClass}
           />
@@ -164,7 +199,7 @@ export default function ShopForm({
           Meta Keywords
           <input
             name="meta_keywords"
-            placeholder="comma, separated"
+            placeholder="auto-generated if left blank (comma, separated)"
             defaultValue={values.meta_keywords}
             className={inputClass}
           />

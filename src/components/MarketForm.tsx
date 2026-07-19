@@ -3,6 +3,7 @@ import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/lib/adm
 export type MarketFormValues = {
   name?: string;
   about_us?: string;
+  status?: string;
   address?: string;
   city?: string;
   state?: string;
@@ -44,6 +45,14 @@ export default function MarketForm({
         <label className={labelClass}>
           About Us
           <textarea name="about_us" rows={4} defaultValue={values.about_us} className={inputClass} />
+        </label>
+
+        <label className={labelClass}>
+          Status
+          <select name="status" defaultValue={values.status ?? "A"} className={inputClass}>
+            <option value="A">Active</option>
+            <option value="D">Inactive</option>
+          </select>
         </label>
       </SectionCard>
 

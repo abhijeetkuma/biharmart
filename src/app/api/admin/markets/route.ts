@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { fieldOrNull } from "@/lib/shops";
 import { saveBannerImage } from "@/lib/markets";
+import { slugify, uniqueSlug } from "@/lib/slug";
 import connectionPool from "../../../../../db";
 
 export async function POST(request: NextRequest) {
@@ -16,13 +17,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.redirect(new URL("/admin/markets/new?error=Market+name+is+required", request.url), 303);
   }
 
+  const slug = await uniqueSlug(slugify(name), async (candidate) => {
+    const existing = await connectionPool.query("select id from markets where slug = $1", [candidate]);
+    return existing.rows.length > 0;
+  });
+  const status = String(formData.get("status") || "A") === "D" ? "D" : "A";
+
   const result = await connectionPool.query(
-    `insert into markets (name, about_us, address, city, state, pincode, mobile_number, meta_title, meta_description, meta_keywords)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+    `insert into markets (name, slug, about_us, status, address, city, state, pincode, mobile_number, meta_title, meta_description, meta_keywords)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
      returning id`,
     [
       name,
+      slug,
       fieldOrNull(formData, "about_us"),
+      status,
       fieldOrNull(formData, "address"),
       fieldOrNull(formData, "city"),
       fieldOrNull(formData, "state"),

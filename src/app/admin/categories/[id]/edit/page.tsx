@@ -18,7 +18,10 @@ export default async function EditCategoryPage({
   const { id } = await params;
   const { error } = await searchParams;
 
-  const result = await connectionPool.query("select id, name from categories where id = $1", [id]);
+  const result = await connectionPool.query(
+    "select id, name, status, meta_title, meta_description, meta_keywords from categories where id = $1",
+    [id]
+  );
   const category = result.rows[0];
   if (!category) notFound();
 
@@ -44,6 +47,35 @@ export default async function EditCategoryPage({
             <label className={labelClass}>
               Category Name
               <input name="name" required defaultValue={category.name} className={inputClass} />
+            </label>
+            <label className={labelClass}>
+              Status
+              <select name="status" defaultValue={category.status ?? "A"} className={inputClass}>
+                <option value="A">Active</option>
+                <option value="D">Inactive</option>
+              </select>
+            </label>
+            <label className={labelClass}>
+              Meta Title
+              <input name="meta_title" defaultValue={category.meta_title} className={inputClass} />
+            </label>
+            <label className={labelClass}>
+              Meta Description
+              <textarea
+                name="meta_description"
+                rows={2}
+                defaultValue={category.meta_description}
+                className={inputClass}
+              />
+            </label>
+            <label className={labelClass}>
+              Meta Keywords
+              <input
+                name="meta_keywords"
+                placeholder="comma, separated"
+                defaultValue={category.meta_keywords}
+                className={inputClass}
+              />
             </label>
             <button type="submit" className={`${primaryButtonClass} self-start`}>
               Update Category

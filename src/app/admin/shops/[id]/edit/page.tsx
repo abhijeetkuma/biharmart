@@ -10,6 +10,11 @@ type Category = {
   name: string;
 };
 
+type Market = {
+  id: number;
+  name: string;
+};
+
 export default async function EditShopPage({
   params,
   searchParams,
@@ -23,9 +28,10 @@ export default async function EditShopPage({
   const { id } = await params;
   const { error } = await searchParams;
 
-  const [shopResult, categoriesResult, imagesResult] = await Promise.all([
+  const [shopResult, categoriesResult, marketsResult, imagesResult] = await Promise.all([
     connectionPool.query("select * from shops where id = $1", [id]),
     connectionPool.query("select id, name from categories order by name"),
+    connectionPool.query("select id, name from markets order by name"),
     connectionPool.query(
       "select id, image_url, is_primary from shop_images where shop_id = $1 order by is_primary desc, id asc",
       [id]
@@ -36,6 +42,7 @@ export default async function EditShopPage({
   if (!shop) notFound();
 
   const categories: Category[] = categoriesResult.rows;
+  const markets: Market[] = marketsResult.rows;
   const images: { id: number; image_url: string; is_primary: boolean }[] = imagesResult.rows;
 
   return (
@@ -46,7 +53,12 @@ export default async function EditShopPage({
           <Link href="/admin/shops" className="text-sm text-violet-600 hover:underline">
             &larr; Back to Shops List
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2 mb-6">Edit Shop</h1>
+          <div className="flex items-center justify-between mt-2 mb-6">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Shop</h1>
+            <span className="text-sm text-slate-500">
+              {shop.views_count} view{shop.views_count === 1 ? "" : "s"}
+            </span>
+          </div>
           {error && (
             <p className="rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-600 dark:text-red-400 mb-4">
               {error}
@@ -89,12 +101,15 @@ export default async function EditShopPage({
 
           <ShopForm
             categories={categories}
+            markets={markets}
             action={`/api/admin/shops/${shop.id}`}
             submitLabel="Update Shop"
             values={{
               name: shop.name,
               description: shop.description,
               category_id: shop.category_id,
+              market_id: shop.market_id,
+              status: shop.status,
               address: shop.address,
               city: shop.city,
               state: shop.state,

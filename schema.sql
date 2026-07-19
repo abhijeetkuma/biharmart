@@ -70,3 +70,60 @@ alter table markets add column if not exists banner_image text;
 alter table markets add column if not exists meta_title text;
 alter table markets add column if not exists meta_description text;
 alter table markets add column if not exists meta_keywords text;
+
+alter table shops add column if not exists market_id integer references markets(id);
+
+alter table categories add column if not exists slug text;
+update categories set slug = trim(both '-' from regexp_replace(lower(name), '[^a-z0-9]+', '-', 'g')) where slug is null;
+update categories c set slug = c.slug || '-' || sub.rn
+from (select id, row_number() over (partition by slug order by id) as rn from categories) sub
+where sub.id = c.id and sub.rn > 1;
+alter table categories alter column slug set not null;
+create unique index if not exists categories_slug_key on categories(slug);
+
+alter table markets add column if not exists slug text;
+update markets set slug = trim(both '-' from regexp_replace(lower(name), '[^a-z0-9]+', '-', 'g')) where slug is null;
+update markets m set slug = m.slug || '-' || sub.rn
+from (select id, row_number() over (partition by slug order by id) as rn from markets) sub
+where sub.id = m.id and sub.rn > 1;
+alter table markets alter column slug set not null;
+create unique index if not exists markets_slug_key on markets(slug);
+
+create table if not exists brands (
+    id serial primary key,
+    name text not null,
+    slug text unique not null,
+    image text,
+    about text,
+    status text not null default 'A' check (status in ('A', 'D')),
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+alter table brands drop constraint if exists brands_status_check;
+update brands set status = 'A' where status = 'active';
+update brands set status = 'D' where status = 'inactive';
+alter table brands alter column status set default 'A';
+alter table brands add constraint brands_status_check check (status in ('A', 'D'));
+
+alter table shops add column if not exists status text not null default 'A';
+alter table shops drop constraint if exists shops_status_check;
+alter table shops add constraint shops_status_check check (status in ('A', 'D'));
+
+alter table categories add column if not exists status text not null default 'A';
+alter table categories drop constraint if exists categories_status_check;
+alter table categories add constraint categories_status_check check (status in ('A', 'D'));
+
+alter table markets add column if not exists status text not null default 'A';
+alter table markets drop constraint if exists markets_status_check;
+alter table markets add constraint markets_status_check check (status in ('A', 'D'));
+
+alter table shops add column if not exists views_count integer not null default 0;
+
+alter table categories add column if not exists meta_title text;
+alter table categories add column if not exists meta_description text;
+alter table categories add column if not exists meta_keywords text;
+
+alter table brands add column if not exists meta_title text;
+alter table brands add column if not exists meta_description text;
+alter table brands add column if not exists meta_keywords text;

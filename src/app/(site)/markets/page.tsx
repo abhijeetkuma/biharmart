@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { cardClass, containerClass } from "@/lib/siteUi";
 import connectionPool from "../../../../db";
 
 type Market = {
   id: number;
   name: string;
+  slug: string;
   about_us: string | null;
   address: string | null;
   city: string | null;
@@ -14,7 +16,7 @@ type Market = {
 
 export default async function Markets() {
   const result = await connectionPool.query(
-    "select id, name, about_us, address, city, state, mobile_number, banner_image from markets order by created_at desc"
+    "select id, name, slug, about_us, address, city, state, mobile_number, banner_image from markets order by created_at desc"
   );
   const markets: Market[] = result.rows;
 
@@ -32,7 +34,11 @@ export default async function Markets() {
       ) : (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {markets.map((market) => (
-            <div key={market.id} className={`${cardClass} overflow-hidden flex flex-col`}>
+            <Link
+              key={market.id}
+              href={`/markets/${market.slug}`}
+              className={`${cardClass} overflow-hidden flex flex-col hover:shadow-md hover:border-gray-400 transition-all`}
+            >
               {market.banner_image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={market.banner_image} alt={market.name} className="h-44 w-full object-cover" />
@@ -53,7 +59,7 @@ export default async function Markets() {
                   {market.mobile_number && <p className="text-sm text-gray-600">{market.mobile_number}</p>}
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}

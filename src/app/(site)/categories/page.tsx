@@ -5,15 +5,16 @@ import connectionPool from "../../../../db";
 type Category = {
   id: number;
   name: string;
+  slug: string;
   shop_count: number;
 };
 
 export default async function Categories() {
   const result = await connectionPool.query(`
-    select c.id, c.name, count(s.id)::int as shop_count
+    select c.id, c.name, c.slug, count(s.id)::int as shop_count
     from categories c
     left join shops s on s.category_id = c.id
-    group by c.id, c.name
+    group by c.id, c.name, c.slug
     order by c.name
   `);
   const categories: Category[] = result.rows;
@@ -34,7 +35,7 @@ export default async function Categories() {
           {categories.map((category) => (
             <Link
               key={category.id}
-              href={`/categories/${category.id}`}
+              href={`/categories/${category.slug}`}
               className={`${cardClass} px-4 py-6 text-center hover:border-gray-400 hover:shadow-sm transition-all`}
             >
               <p className="font-medium text-black">{category.name}</p>

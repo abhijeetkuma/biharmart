@@ -11,6 +11,7 @@ type Market = {
   city: string | null;
   state: string | null;
   mobile_number: string | null;
+  status: string;
 };
 
 export default async function MarketsListPage() {
@@ -18,7 +19,7 @@ export default async function MarketsListPage() {
   if (!session) redirect("/admin/login");
 
   const result = await connectionPool.query(
-    "select id, name, city, state, mobile_number from markets order by created_at desc"
+    "select id, name, city, state, mobile_number, status from markets order by created_at desc"
   );
   const markets: Market[] = result.rows;
 
@@ -50,6 +51,7 @@ export default async function MarketsListPage() {
                     <th className="py-3 px-4">City</th>
                     <th className="py-3 px-4">State</th>
                     <th className="py-3 px-4">Mobile Number</th>
+                    <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -63,6 +65,17 @@ export default async function MarketsListPage() {
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{market.city ?? "-"}</td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{market.state ?? "-"}</td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{market.mobile_number ?? "-"}</td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            market.status === "A"
+                              ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
+                              : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                          }`}
+                        >
+                          {market.status === "A" ? "Active" : "Inactive"}
+                        </span>
+                      </td>
                       <td className="py-3 px-4 text-right">
                         <Link
                           href={`/admin/markets/${market.id}/edit`}

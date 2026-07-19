@@ -29,6 +29,13 @@ const menuGroups = [
       { href: "/admin/markets/new", label: "Add New Market" },
     ],
   },
+  {
+    title: "Brands",
+    links: [
+      { href: "/admin/brands", label: "Brands List" },
+      { href: "/admin/brands/new", label: "Add New Brand" },
+    ],
+  },
 ];
 
 export default function AdminSidebar() {

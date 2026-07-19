@@ -7,6 +7,41 @@ export function fieldOrNull(formData: FormData, key: string) {
   return value ? value : null;
 }
 
+function truncate(text: string, max: number) {
+  if (text.length <= max) return text;
+  return `${text.slice(0, max - 1).trimEnd()}…`;
+}
+
+export function buildShopMeta({
+  name,
+  description,
+  address,
+  pincode,
+  phone,
+}: {
+  name: string;
+  description?: string | null;
+  address?: string | null;
+  pincode?: string | null;
+  phone?: string | null;
+}) {
+  const location = [address, pincode].filter(Boolean).join(" - ");
+  const metaTitle = truncate(location ? `${name} - ${location}` : name, 60);
+
+  const summary = description?.trim() || `${name} shop details`;
+  const contact = [address, pincode, phone].filter(Boolean).join(", ");
+  const metaDescription = truncate(contact ? `${summary} Located at ${contact}.` : summary, 160);
+
+  const metaKeywords = truncate(
+    [name, description, address, pincode, phone]
+      .filter((value): value is string => Boolean(value && value.trim()))
+      .join(", "),
+    255
+  );
+
+  return { metaTitle, metaDescription, metaKeywords };
+}
+
 export async function saveShopImages(shopId: number, formData: FormData, shopName: string) {
   const images = formData
     .getAll("images")

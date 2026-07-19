@@ -50,6 +50,7 @@ export default async function EditMarketPage({
             values={{
               name: market.name,
               about_us: market.about_us,
+              status: market.status,
               address: market.address,
               city: market.city,
               state: market.state,

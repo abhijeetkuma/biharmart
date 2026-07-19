@@ -37,6 +37,25 @@ export default async function NewCategoryPage({
               Category Name
               <input name="name" required className={inputClass} />
             </label>
+            <label className={labelClass}>
+              Status
+              <select name="status" defaultValue="A" className={inputClass}>
+                <option value="A">Active</option>
+                <option value="D">Inactive</option>
+              </select>
+            </label>
+            <label className={labelClass}>
+              Meta Title
+              <input name="meta_title" className={inputClass} />
+            </label>
+            <label className={labelClass}>
+              Meta Description
+              <textarea name="meta_description" rows={2} className={inputClass} />
+            </label>
+            <label className={labelClass}>
+              Meta Keywords
+              <input name="meta_keywords" placeholder="comma, separated" className={inputClass} />
+            </label>
             <button type="submit" className={`${primaryButtonClass} self-start`}>
               Save Category
             </button>

@@ -25,14 +25,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.redirect(new URL("/admin/markets?error=Market+not+found", request.url), 303);
   }
 
+  const status = String(formData.get("status") || "A") === "D" ? "D" : "A";
+
   await connectionPool.query(
     `update markets set
-      name = $1, about_us = $2, address = $3, city = $4, state = $5, pincode = $6, mobile_number = $7,
-      meta_title = $8, meta_description = $9, meta_keywords = $10, updated_at = now()
-     where id = $11`,
+      name = $1, about_us = $2, status = $3, address = $4, city = $5, state = $6, pincode = $7, mobile_number = $8,
+      meta_title = $9, meta_description = $10, meta_keywords = $11, updated_at = now()
+     where id = $12`,
     [
       name,
       fieldOrNull(formData, "about_us"),
+      status,
       fieldOrNull(formData, "address"),
       fieldOrNull(formData, "city"),
       fieldOrNull(formData, "state"),

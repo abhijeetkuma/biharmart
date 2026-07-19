@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { fieldOrNull } from "@/lib/shops";
 import connectionPool from "../../../../../../db";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -18,11 +19,23 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     );
   }
 
+  const status = String(formData.get("status") || "A") === "D" ? "D" : "A";
+
   try {
-    const result = await connectionPool.query("update categories set name = $1 where id = $2 returning id", [
-      name,
-      id,
-    ]);
+    const result = await connectionPool.query(
+      `update categories set
+        name = $1, status = $2, meta_title = $3, meta_description = $4, meta_keywords = $5
+       where id = $6
+       returning id`,
+      [
+        name,
+        status,
+        fieldOrNull(formData, "meta_title"),
+        fieldOrNull(formData, "meta_description"),
+        fieldOrNull(formData, "meta_keywords"),
+        id,
+      ]
+    );
     if (result.rows.length === 0) {
       return NextResponse.redirect(new URL("/admin/categories?error=Category+not+found", request.url), 303);
     }

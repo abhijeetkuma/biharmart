@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { fieldOrNull, saveShopImages } from "@/lib/shops";
+import { buildShopMeta, fieldOrNull, saveShopImages } from "@/lib/shops";
 import connectionPool from "../../../../../../db";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -18,31 +18,42 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const categoryIdRaw = String(formData.get("category_id") || "");
   const categoryId = categoryIdRaw ? Number(categoryIdRaw) : null;
+  const marketIdRaw = String(formData.get("market_id") || "");
+  const marketId = marketIdRaw ? Number(marketIdRaw) : null;
+  const status = String(formData.get("status") || "A") === "D" ? "D" : "A";
+
+  const description = fieldOrNull(formData, "description");
+  const address = fieldOrNull(formData, "address");
+  const pincode = fieldOrNull(formData, "pincode");
+  const phone = fieldOrNull(formData, "phone");
+  const autoMeta = buildShopMeta({ name, description, address, pincode, phone });
 
   const result = await connectionPool.query(
     `update shops set
-      name = $1, description = $2, category_id = $3, address = $4, city = $5, state = $6,
-      pincode = $7, phone = $8, email = $9, opening_time = $10, closing_time = $11,
-      days_open = $12, meta_title = $13, meta_description = $14, meta_keywords = $15,
+      name = $1, description = $2, category_id = $3, market_id = $4, status = $5, address = $6, city = $7, state = $8,
+      pincode = $9, phone = $10, email = $11, opening_time = $12, closing_time = $13,
+      days_open = $14, meta_title = $15, meta_description = $16, meta_keywords = $17,
       updated_at = now()
-     where id = $16
+     where id = $18
      returning id`,
     [
       name,
-      fieldOrNull(formData, "description"),
+      description,
       categoryId,
-      fieldOrNull(formData, "address"),
+      marketId,
+      status,
+      address,
       fieldOrNull(formData, "city"),
       fieldOrNull(formData, "state"),
-      fieldOrNull(formData, "pincode"),
-      fieldOrNull(formData, "phone"),
+      pincode,
+      phone,
       fieldOrNull(formData, "email"),
       fieldOrNull(formData, "opening_time"),
       fieldOrNull(formData, "closing_time"),
       fieldOrNull(formData, "days_open"),
-      fieldOrNull(formData, "meta_title"),
-      fieldOrNull(formData, "meta_description"),
-      fieldOrNull(formData, "meta_keywords"),
+      fieldOrNull(formData, "meta_title") ?? autoMeta.metaTitle,
+      fieldOrNull(formData, "meta_description") ?? autoMeta.metaDescription,
+      fieldOrNull(formData, "meta_keywords") ?? autoMeta.metaKeywords,
       id,
     ]
   );
