@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { badgeClass, cardClass, containerClass } from "@/lib/siteUi";
+import { badgeClass, containerClass } from "@/lib/siteUi";
 import ShopViewTracker from "@/components/ShopViewTracker";
+import ShopDetailTabs from "@/components/ShopDetailTabs";
 import connectionPool from "../../../../../db";
 
 type Shop = {
@@ -61,15 +62,6 @@ export async function generateMetadata({
     description: shop.meta_description || shop.description || undefined,
     keywords: shop.meta_keywords || undefined,
   };
-}
-
-function InfoCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className={`${cardClass} p-5`}>
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-600 mb-2">{title}</h2>
-      {children}
-    </div>
-  );
 }
 
 export default async function ShopDetailPage({
@@ -131,33 +123,21 @@ export default async function ShopDetailPage({
         </div>
       )}
 
-      {shop.description && (
-        <p className="mt-6 text-black leading-relaxed">{shop.description}</p>
-      )}
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <InfoCard title="Location">
-          <p className="text-sm text-black">
-            {[shop.address, shop.city, shop.state, shop.pincode].filter(Boolean).join(", ") || "-"}
-          </p>
-        </InfoCard>
-
-        <InfoCard title="Contact">
-          <p className="text-sm text-black">{shop.phone || "-"}</p>
-          <p className="text-sm text-black">{shop.email || "-"}</p>
-        </InfoCard>
-
-        {(openingTime || closingTime || shop.days_open) && (
-          <InfoCard title="Hours">
-            {(openingTime || closingTime) && (
-              <p className="text-sm text-black">
-                {openingTime ?? "-"} - {closingTime ?? "-"}
-              </p>
-            )}
-            {shop.days_open && <p className="text-sm text-black">{shop.days_open}</p>}
-          </InfoCard>
-        )}
-      </div>
+      <ShopDetailTabs
+        shop={{
+          description: shop.description,
+          category_name: shop.category_name,
+          address: shop.address,
+          city: shop.city,
+          state: shop.state,
+          pincode: shop.pincode,
+          phone: shop.phone,
+          email: shop.email,
+          openingTime,
+          closingTime,
+          daysOpen: shop.days_open,
+        }}
+      />
     </div>
   );
 }
