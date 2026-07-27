@@ -12,8 +12,10 @@ type Shop = {
   phone: string | null;
   status: string;
   views_count: number;
-  category_name: string | null;
+  category_names: string | null;
   primary_image: string | null;
+  owner_name: string | null;
+  owner_email: string | null;
 };
 
 export default async function ShopsListPage() {
@@ -21,10 +23,14 @@ export default async function ShopsListPage() {
   if (!session) redirect("/admin/login");
 
   const result = await connectionPool.query(`
-    select s.id, s.name, s.city, s.phone, s.status, s.views_count, c.name as category_name,
-      (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
+    select s.id, s.name, s.city, s.phone, s.status, s.views_count,
+      (select string_agg(c.name, ', ' order by c.name)
+       from shop_categories sc join categories c on c.id = sc.category_id
+       where sc.shop_id = s.id) as category_names,
+      (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image,
+      u.name as owner_name, u.email as owner_email
     from shops s
-    left join categories c on c.id = s.category_id
+    left join users u on u.id = s.user_id
     order by s.created_at desc
   `);
   const shops: Shop[] = result.rows;
@@ -56,6 +62,7 @@ export default async function ShopsListPage() {
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">City</th>
                     <th className="py-3 px-4">Phone</th>
+                    <th className="py-3 px-4">Owner</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4">Views</th>
                     <th className="py-3 px-4 text-right">Actions</th>
@@ -82,20 +89,29 @@ export default async function ShopsListPage() {
                       <td className="py-3 px-4 font-medium text-slate-900 dark:text-white">{shop.name}</td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center rounded-full bg-violet-50 dark:bg-violet-950 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:text-violet-300">
-                          {shop.category_name ?? "Uncategorized"}
+                          {shop.category_names ?? "Uncategorized"}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{shop.city ?? "-"}</td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{shop.phone ?? "-"}</td>
+                      <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                        {shop.owner_name ? (
+                          <span title={shop.owner_email ?? undefined}>{shop.owner_name}</span>
+                        ) : (
+                          "Admin"
+                        )}
+                      </td>
                       <td className="py-3 px-4">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             shop.status === "A"
                               ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
+                              : shop.status === "P"
+                              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
                               : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                           }`}
                         >
-                          {shop.status === "A" ? "Active" : "Inactive"}
+                          {shop.status === "A" ? "Active" : shop.status === "P" ? "Pending Approval" : "Inactive"}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{shop.views_count}</td>

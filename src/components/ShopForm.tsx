@@ -1,4 +1,5 @@
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/lib/adminUi";
+import { WEEKDAYS, type ShopHours } from "@/lib/shops";
 
 type Category = {
   id: number;
@@ -10,21 +11,28 @@ type Market = {
   name: string;
 };
 
+type Brand = {
+  id: number;
+  name: string;
+};
+
 export type ShopFormValues = {
   name?: string;
   description?: string;
-  category_id?: number | null;
-  market_id?: number | null;
   status?: string;
   address?: string;
+  area?: string;
+  landmark?: string;
   city?: string;
   state?: string;
   pincode?: string;
   phone?: string;
   email?: string;
-  opening_time?: string;
-  closing_time?: string;
-  days_open?: string;
+  website?: string;
+  hours?: ShopHours[];
+  category_ids?: number[];
+  market_ids?: number[];
+  brand_ids?: number[];
   meta_title?: string;
   meta_description?: string;
   meta_keywords?: string;
@@ -48,15 +56,19 @@ function SectionCard({ title, children }: { title: string; children: React.React
 export default function ShopForm({
   categories,
   markets,
+  brands,
   action,
   values = {},
   submitLabel = "Save Shop",
+  showStatus = true,
 }: {
   categories: Category[];
   markets: Market[];
+  brands: Brand[];
   action: string;
   values?: ShopFormValues;
   submitLabel?: string;
+  showStatus?: boolean;
 }) {
   return (
     <form action={action} method="POST" encType="multipart/form-data" className="flex flex-col gap-6">
@@ -77,36 +89,78 @@ export default function ShopForm({
         </label>
 
         <label className={labelClass}>
-          Category
-          <select name="category_id" defaultValue={values.category_id ?? ""} className={inputClass}>
-            <option value="">Select category</option>
+          Categories
+          <select
+            name="category_ids"
+            multiple
+            size={Math.min(6, Math.max(3, categories.length))}
+            defaultValue={(values.category_ids ?? []).map(String)}
+            className={inputClass}
+          >
+            <option value="">Select Categories</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
               </option>
             ))}
           </select>
+          <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+            Hold Ctrl/Cmd to select multiple categories.
+          </span>
         </label>
 
         <label className={labelClass}>
-          Market
-          <select name="market_id" defaultValue={values.market_id ?? ""} className={inputClass}>
-            <option value="">Select market</option>
+          Markets
+          <select
+            name="market_ids"
+            multiple
+            size={Math.min(6, Math.max(3, markets.length))}
+            defaultValue={(values.market_ids ?? []).map(String)}
+            className={inputClass}
+          >
+            <option value="">Select Markets</option>
             {markets.map((market) => (
               <option key={market.id} value={market.id}>
                 {market.name}
               </option>
             ))}
           </select>
+          <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+            Hold Ctrl/Cmd to select multiple markets.
+          </span>
         </label>
 
         <label className={labelClass}>
-          Status
-          <select name="status" defaultValue={values.status ?? "A"} className={inputClass}>
-            <option value="A">Active</option>
-            <option value="D">Inactive</option>
+          Brands
+          <select
+            name="brand_ids"
+            multiple
+            size={Math.min(6, Math.max(3, brands.length))}
+            defaultValue={(values.brand_ids ?? []).map(String)}
+            className={inputClass}
+          >
+            <option value="">Select Brands</option>
+            {brands.map((brand) => (
+              <option key={brand.id} value={brand.id}>
+                {brand.name}
+              </option>
+            ))}
           </select>
+          <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+            Hold Ctrl/Cmd to select multiple brands.
+          </span>
         </label>
+
+        {showStatus && (
+          <label className={labelClass}>
+            Status
+            <select name="status" defaultValue={values.status ?? "A"} className={inputClass}>
+              <option value="A">Active</option>
+              <option value="D">Inactive</option>
+              <option value="P">Pending Approval</option>
+            </select>
+          </label>
+        )}
       </SectionCard>
 
       <SectionCard title="Location & Contact">
@@ -116,6 +170,14 @@ export default function ShopForm({
         </label>
 
         <div className="grid grid-cols-2 gap-4">
+          <label className={labelClass}>
+            Area
+            <input name="area" defaultValue={values.area} className={inputClass} />
+          </label>
+          <label className={labelClass}>
+            Landmark
+            <input name="landmark" defaultValue={values.landmark} className={inputClass} />
+          </label>
           <label className={labelClass}>
             City
             <input name="city" defaultValue={values.city} className={inputClass} />
@@ -138,34 +200,44 @@ export default function ShopForm({
           Email
           <input name="email" type="email" defaultValue={values.email} className={inputClass} />
         </label>
-      </SectionCard>
-
-      <SectionCard title="Hours">
-        <div className="grid grid-cols-2 gap-4">
-          <label className={labelClass}>
-            Opening Time
-            <input
-              name="opening_time"
-              type="time"
-              defaultValue={toTimeInputValue(values.opening_time)}
-              className={inputClass}
-            />
-          </label>
-          <label className={labelClass}>
-            Closing Time
-            <input
-              name="closing_time"
-              type="time"
-              defaultValue={toTimeInputValue(values.closing_time)}
-              className={inputClass}
-            />
-          </label>
-        </div>
 
         <label className={labelClass}>
-          Days Open
-          <input name="days_open" placeholder="Mon-Sat" defaultValue={values.days_open} className={inputClass} />
+          Website
+          <input name="website" type="url" placeholder="https://" defaultValue={values.website} className={inputClass} />
         </label>
+      </SectionCard>
+
+      <SectionCard title="Weekly Hours">
+        <div className="flex flex-col gap-3">
+          {WEEKDAYS.map((day) => {
+            const dayValues = values.hours?.find((h) => h.day_of_week === day.value);
+            return (
+              <div key={day.value} className="grid grid-cols-[1fr_auto_1fr_1fr] items-center gap-3">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{day.label}</span>
+                <label className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                  <input
+                    type="checkbox"
+                    name={`hours_${day.value}_closed`}
+                    defaultChecked={dayValues?.is_closed ?? false}
+                  />
+                  Closed
+                </label>
+                <input
+                  name={`hours_${day.value}_open`}
+                  type="time"
+                  defaultValue={toTimeInputValue(dayValues?.opens_at ?? undefined)}
+                  className={inputClass}
+                />
+                <input
+                  name={`hours_${day.value}_close`}
+                  type="time"
+                  defaultValue={toTimeInputValue(dayValues?.closes_at ?? undefined)}
+                  className={inputClass}
+                />
+              </div>
+            );
+          })}
+        </div>
       </SectionCard>
 
       <SectionCard title="Images">

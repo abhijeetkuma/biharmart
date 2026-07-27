@@ -10,7 +10,7 @@ export type ShopCardData = {
   city: string | null;
   state: string | null;
   phone: string | null;
-  category_name: string | null;
+  category_names: string | null;
   primary_image: string | null;
 };
 
@@ -29,7 +29,7 @@ export default function ShopCard({ shop }: { shop: ShopCardData }) {
       <div className="p-4 flex flex-col gap-2 flex-1">
         <div className="flex items-start justify-between gap-2">
           <h2 className="font-semibold text-lg leading-snug text-black">{shop.name}</h2>
-          {shop.category_name && <span className={`${badgeClass} shrink-0`}>{shop.category_name}</span>}
+          {shop.category_names && <span className={`${badgeClass} shrink-0`}>{shop.category_names}</span>}
         </div>
         {shop.description && <p className="text-sm text-gray-600 line-clamp-2">{shop.description}</p>}
         <div className="mt-auto pt-2 flex flex-col gap-0.5">

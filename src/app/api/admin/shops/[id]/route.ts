@@ -1,6 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { buildShopMeta, fieldOrNull, saveShopImages } from "@/lib/shops";
+import {
+  buildShopMeta,
+  fieldOrNull,
+  parseShopBrandIds,
+  parseShopCategoryIds,
+  parseShopHours,
+  parseShopMarketIds,
+  saveShopBrands,
+  saveShopCategories,
+  saveShopHours,
+  saveShopImages,
+  saveShopMarkets,
+} from "@/lib/shops";
 import connectionPool from "../../../../../../db";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -16,10 +28,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.redirect(new URL(`/admin/shops/${id}/edit?error=Shop+name+is+required`, request.url), 303);
   }
 
-  const categoryIdRaw = String(formData.get("category_id") || "");
-  const categoryId = categoryIdRaw ? Number(categoryIdRaw) : null;
-  const marketIdRaw = String(formData.get("market_id") || "");
-  const marketId = marketIdRaw ? Number(marketIdRaw) : null;
   const status = String(formData.get("status") || "A") === "D" ? "D" : "A";
 
   const description = fieldOrNull(formData, "description");
@@ -30,27 +38,24 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const result = await connectionPool.query(
     `update shops set
-      name = $1, description = $2, category_id = $3, market_id = $4, status = $5, address = $6, city = $7, state = $8,
-      pincode = $9, phone = $10, email = $11, opening_time = $12, closing_time = $13,
-      days_open = $14, meta_title = $15, meta_description = $16, meta_keywords = $17,
+      name = $1, description = $2, status = $3, address = $4, area = $5, landmark = $6, city = $7, state = $8,
+      pincode = $9, phone = $10, email = $11, website = $12, meta_title = $13, meta_description = $14, meta_keywords = $15,
       updated_at = now()
-     where id = $18
+     where id = $16
      returning id`,
     [
       name,
       description,
-      categoryId,
-      marketId,
       status,
       address,
+      fieldOrNull(formData, "area"),
+      fieldOrNull(formData, "landmark"),
       fieldOrNull(formData, "city"),
       fieldOrNull(formData, "state"),
       pincode,
       phone,
       fieldOrNull(formData, "email"),
-      fieldOrNull(formData, "opening_time"),
-      fieldOrNull(formData, "closing_time"),
-      fieldOrNull(formData, "days_open"),
+      fieldOrNull(formData, "website"),
       fieldOrNull(formData, "meta_title") ?? autoMeta.metaTitle,
       fieldOrNull(formData, "meta_description") ?? autoMeta.metaDescription,
       fieldOrNull(formData, "meta_keywords") ?? autoMeta.metaKeywords,
@@ -63,6 +68,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   await saveShopImages(Number(id), formData, name);
+  await saveShopHours(Number(id), parseShopHours(formData));
+  await saveShopBrands(Number(id), parseShopBrandIds(formData));
+  await saveShopCategories(Number(id), parseShopCategoryIds(formData));
+  await saveShopMarkets(Number(id), parseShopMarketIds(formData));
 
   return NextResponse.redirect(new URL("/admin/shops", request.url), 303);
 }

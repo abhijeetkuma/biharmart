@@ -11,9 +11,9 @@ type Category = {
 
 export default async function Categories() {
   const result = await connectionPool.query(`
-    select c.id, c.name, c.slug, count(s.id)::int as shop_count
+    select c.id, c.name, c.slug, count(distinct sc.shop_id)::int as shop_count
     from categories c
-    left join shops s on s.category_id = c.id
+    left join shop_categories sc on sc.category_id = c.id
     group by c.id, c.name, c.slug
     order by c.name
   `);

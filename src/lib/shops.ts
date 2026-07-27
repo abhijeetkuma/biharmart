@@ -1,6 +1,9 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import connectionPool from "../../db";
+import { WEEKDAYS, type ShopHours } from "./weekdays";
+
+export { WEEKDAYS, type ShopHours } from "./weekdays";
 
 export function fieldOrNull(formData: FormData, key: string) {
   const value = String(formData.get(key) || "").trim();
@@ -40,6 +43,69 @@ export function buildShopMeta({
   );
 
   return { metaTitle, metaDescription, metaKeywords };
+}
+
+export function parseShopHours(formData: FormData): ShopHours[] {
+  return WEEKDAYS.map(({ value }) => {
+    const isClosed = formData.get(`hours_${value}_closed`) != null;
+    return {
+      day_of_week: value,
+      is_closed: isClosed,
+      opens_at: isClosed ? null : fieldOrNull(formData, `hours_${value}_open`),
+      closes_at: isClosed ? null : fieldOrNull(formData, `hours_${value}_close`),
+    };
+  });
+}
+
+export async function saveShopHours(shopId: number, hours: ShopHours[]) {
+  await connectionPool.query("delete from shop_hours where shop_id = $1", [shopId]);
+  for (const day of hours) {
+    await connectionPool.query(
+      "insert into shop_hours (shop_id, day_of_week, is_closed, opens_at, closes_at) values ($1, $2, $3, $4, $5)",
+      [shopId, day.day_of_week, day.is_closed, day.opens_at, day.closes_at]
+    );
+  }
+}
+
+function parseIdList(formData: FormData, key: string): number[] {
+  return formData
+    .getAll(key)
+    .map((value) => Number(value))
+    .filter((value) => Number.isInteger(value) && value > 0);
+}
+
+async function saveShopJoinIds(table: string, column: string, shopId: number, ids: number[]) {
+  await connectionPool.query(`delete from ${table} where shop_id = $1`, [shopId]);
+  for (const id of ids) {
+    await connectionPool.query(
+      `insert into ${table} (shop_id, ${column}) values ($1, $2) on conflict do nothing`,
+      [shopId, id]
+    );
+  }
+}
+
+export function parseShopBrandIds(formData: FormData): number[] {
+  return parseIdList(formData, "brand_ids");
+}
+
+export async function saveShopBrands(shopId: number, brandIds: number[]) {
+  await saveShopJoinIds("shop_brands", "brand_id", shopId, brandIds);
+}
+
+export function parseShopCategoryIds(formData: FormData): number[] {
+  return parseIdList(formData, "category_ids");
+}
+
+export async function saveShopCategories(shopId: number, categoryIds: number[]) {
+  await saveShopJoinIds("shop_categories", "category_id", shopId, categoryIds);
+}
+
+export function parseShopMarketIds(formData: FormData): number[] {
+  return parseIdList(formData, "market_ids");
+}
+
+export async function saveShopMarkets(shopId: number, marketIds: number[]) {
+  await saveShopJoinIds("shop_markets", "market_id", shopId, marketIds);
 }
 
 export async function saveShopImages(shopId: number, formData: FormData, shopName: string) {

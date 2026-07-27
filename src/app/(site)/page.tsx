@@ -57,19 +57,22 @@ export default async function Home() {
        from markets where status = 'A' order by created_at desc`
     ),
     connectionPool.query(
-      `select c.id, c.name, c.slug, count(s.id)::int as shop_count
+      `select c.id, c.name, c.slug, count(distinct sc.shop_id) filter (where s.status = 'A')::int as shop_count
        from categories c
-       left join shops s on s.category_id = c.id and s.status = 'A'
+       left join shop_categories sc on sc.category_id = c.id
+       left join shops s on s.id = sc.shop_id
        where c.status = 'A'
        group by c.id, c.name, c.slug
        order by shop_count desc, c.name
        limit 8`
     ),
     connectionPool.query(
-      `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone, c.name as category_name,
+      `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone,
+         (select string_agg(c.name, ', ' order by c.name)
+          from shop_categories sc join categories c on c.id = sc.category_id
+          where sc.shop_id = s.id) as category_names,
          (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
        from shops s
-       left join categories c on c.id = s.category_id
        where s.status = 'A'
        order by s.views_count desc, s.created_at desc
        limit 6`

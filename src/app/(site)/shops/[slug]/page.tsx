@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { badgeClass, containerClass } from "@/lib/siteUi";
 import ShopViewTracker from "@/components/ShopViewTracker";
 import ShopDetailTabs from "@/components/ShopDetailTabs";
+import { type ShopHours } from "@/lib/shops";
 import connectionPool from "../../../../../db";
 
 type Shop = {
@@ -12,18 +13,17 @@ type Shop = {
   slug: string;
   description: string | null;
   address: string | null;
+  area: string | null;
+  landmark: string | null;
   city: string | null;
   state: string | null;
   pincode: string | null;
   phone: string | null;
   email: string | null;
-  opening_time: string | null;
-  closing_time: string | null;
-  days_open: string | null;
+  website: string | null;
   meta_title: string | null;
   meta_description: string | null;
   meta_keywords: string | null;
-  category_name: string | null;
   views_count: number;
 };
 
@@ -35,17 +35,10 @@ type ShopImage = {
 
 async function getShop(slug: string) {
   const result = await connectionPool.query(
-    `select s.*, c.name as category_name
-     from shops s
-     left join categories c on c.id = s.category_id
-     where s.slug = $1`,
+    `select s.* from shops s where s.slug = $1 and s.status = 'A'`,
     [slug]
   );
   return (result.rows[0] as Shop) ?? null;
-}
-
-function formatTime(value: string | null) {
-  return value ? value.slice(0, 5) : null;
 }
 
 export async function generateMetadata({
@@ -73,14 +66,28 @@ export default async function ShopDetailPage({
   const shop = await getShop(slug);
   if (!shop) notFound();
 
-  const imagesResult = await connectionPool.query(
-    "select id, image_url, is_primary from shop_images where shop_id = $1 order by is_primary desc, id asc",
-    [shop.id]
-  );
+  const [imagesResult, hoursResult, brandsResult, categoriesResult] = await Promise.all([
+    connectionPool.query(
+      "select id, image_url, is_primary from shop_images where shop_id = $1 order by is_primary desc, id asc",
+      [shop.id]
+    ),
+    connectionPool.query(
+      "select day_of_week, is_closed, opens_at, closes_at from shop_hours where shop_id = $1",
+      [shop.id]
+    ),
+    connectionPool.query(
+      `select b.id, b.name from shop_brands sb join brands b on b.id = sb.brand_id where sb.shop_id = $1 order by b.name`,
+      [shop.id]
+    ),
+    connectionPool.query(
+      `select c.id, c.name from shop_categories sc join categories c on c.id = sc.category_id where sc.shop_id = $1 order by c.name`,
+      [shop.id]
+    ),
+  ]);
   const images: ShopImage[] = imagesResult.rows;
-
-  const openingTime = formatTime(shop.opening_time);
-  const closingTime = formatTime(shop.closing_time);
+  const hours: ShopHours[] = hoursResult.rows;
+  const brands: { id: number; name: string }[] = brandsResult.rows;
+  const categories: { id: number; name: string }[] = categoriesResult.rows;
 
   return (
     <div className={`${containerClass} py-10 sm:py-14 max-w-3xl`}>
@@ -91,7 +98,15 @@ export default async function ShopDetailPage({
 
       <div className="mt-4 flex items-start justify-between gap-4 flex-wrap">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-black">{shop.name}</h1>
-        {shop.category_name && <span className={badgeClass}>{shop.category_name}</span>}
+        {categories.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <span key={category.id} className={badgeClass}>
+                {category.name}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <p className="mt-1 text-xs text-gray-500">
@@ -126,16 +141,18 @@ export default async function ShopDetailPage({
       <ShopDetailTabs
         shop={{
           description: shop.description,
-          category_name: shop.category_name,
+          categories,
           address: shop.address,
+          area: shop.area,
+          landmark: shop.landmark,
           city: shop.city,
           state: shop.state,
           pincode: shop.pincode,
           phone: shop.phone,
           email: shop.email,
-          openingTime,
-          closingTime,
-          daysOpen: shop.days_open,
+          website: shop.website,
+          hours,
+          brands,
         }}
       />
     </div>

@@ -127,3 +127,101 @@ alter table categories add column if not exists meta_keywords text;
 alter table brands add column if not exists meta_title text;
 alter table brands add column if not exists meta_description text;
 alter table brands add column if not exists meta_keywords text;
+
+create table if not exists users (
+    id serial primary key,
+    name text not null,
+    email text unique not null,
+    phone text,
+    password_hash text not null,
+    created_at timestamptz not null default now()
+);
+
+alter table shops add column if not exists user_id integer references users(id) on delete set null;
+
+alter table shops drop constraint if exists shops_status_check;
+alter table shops add constraint shops_status_check check (status in ('A', 'D', 'P'));
+
+create table if not exists shop_hours (
+    id serial primary key,
+    shop_id integer not null references shops(id) on delete cascade,
+    day_of_week smallint not null check (day_of_week between 1 and 7),
+    is_closed boolean not null default false,
+    opens_at time,
+    closes_at time,
+    unique (shop_id, day_of_week)
+);
+
+create table if not exists shop_brands (
+    shop_id integer not null references shops(id) on delete cascade,
+    brand_id integer not null references brands(id) on delete cascade,
+    primary key (shop_id, brand_id)
+);
+
+create table if not exists search_logs (
+    id serial primary key,
+    keyword text not null,
+    ip_address text,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists shop_categories (
+    shop_id integer not null references shops(id) on delete cascade,
+    category_id integer not null references categories(id) on delete cascade,
+    primary key (shop_id, category_id)
+);
+
+create table if not exists shop_markets (
+    shop_id integer not null references shops(id) on delete cascade,
+    market_id integer not null references markets(id) on delete cascade,
+    primary key (shop_id, market_id)
+);
+
+insert into shop_categories (shop_id, category_id)
+select id, category_id from shops where category_id is not null
+on conflict do nothing;
+
+insert into shop_markets (shop_id, market_id)
+select id, market_id from shops where market_id is not null
+on conflict do nothing;
+
+create table if not exists states (
+    sid serial primary key,
+    statename text not null,
+    status text not null default 'A' check (status in ('A', 'D'))
+);
+
+create table if not exists citys (
+    cid serial primary key,
+    cityName text not null,
+    stateId integer,
+    status text not null default 'A' check (status in ('A', 'D'))
+);
+
+create table if not exists malls (
+    mid serial primary key,
+    mallName text not null,
+    slug text unique not null,
+    mallBrief text,
+    state text default 'Bihar',
+    city text,
+    location text,
+    malladdress text,
+    mallPincode text,
+    mall_logo_Status text,
+    mallPhone text,
+    mallUrl text,
+    mall_logo_Org text,
+    mall_logo_home_Page text,
+    orderNo integer not null default 0,
+    status text not null default 'A' check (status in ('A', 'D')),
+    addedDate timestamptz not null default now(),
+    modifiedDate timestamptz not null default now(),
+    views integer not null default 0,
+    user_id integer references users(id) on delete set null,
+    admin_status text not null default 'P' check (admin_status in ('A', 'D', 'P'))
+);
+
+alter table shops add column if not exists area text;
+alter table shops add column if not exists landmark text;
+alter table shops add column if not exists website text;

@@ -15,6 +15,11 @@ type Market = {
   name: string;
 };
 
+type Brand = {
+  id: number;
+  name: string;
+};
+
 export default async function NewShopPage({
   searchParams,
 }: {
@@ -24,12 +29,14 @@ export default async function NewShopPage({
   if (!session) redirect("/admin/login");
 
   const { error } = await searchParams;
-  const [categoriesResult, marketsResult] = await Promise.all([
+  const [categoriesResult, marketsResult, brandsResult] = await Promise.all([
     connectionPool.query("select id, name from categories order by name"),
     connectionPool.query("select id, name from markets order by name"),
+    connectionPool.query("select id, name from brands order by name"),
   ]);
   const categories: Category[] = categoriesResult.rows;
   const markets: Market[] = marketsResult.rows;
+  const brands: Brand[] = brandsResult.rows;
 
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
@@ -45,7 +52,13 @@ export default async function NewShopPage({
               {error}
             </p>
           )}
-          <ShopForm categories={categories} markets={markets} action="/api/admin/shops" submitLabel="Save Shop" />
+          <ShopForm
+            categories={categories}
+            markets={markets}
+            brands={brands}
+            action="/api/admin/shops"
+            submitLabel="Save Shop"
+          />
         </div>
       </main>
     </div>

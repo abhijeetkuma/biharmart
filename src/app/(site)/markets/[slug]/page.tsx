@@ -16,11 +16,14 @@ export default async function MarketShopsPage({
   if (!market) notFound();
 
   const shopsResult = await connectionPool.query(
-    `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone, c.name as category_name,
+    `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone,
+      (select string_agg(c.name, ', ' order by c.name)
+       from shop_categories sc join categories c on c.id = sc.category_id
+       where sc.shop_id = s.id) as category_names,
       (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
      from shops s
-     left join categories c on c.id = s.category_id
-     where s.market_id = $1
+     join shop_markets sm on sm.shop_id = s.id and sm.market_id = $1
+     where s.status = 'A'
      order by s.created_at desc`,
     [market.id]
   );

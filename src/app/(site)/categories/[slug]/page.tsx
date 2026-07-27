@@ -40,11 +40,14 @@ export default async function CategoryShopsPage({
   if (!category) notFound();
 
   const shopsResult = await connectionPool.query(
-    `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone, c.name as category_name,
+    `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone,
+      (select string_agg(c.name, ', ' order by c.name)
+       from shop_categories sc2 join categories c on c.id = sc2.category_id
+       where sc2.shop_id = s.id) as category_names,
       (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
      from shops s
-     left join categories c on c.id = s.category_id
-     where s.category_id = $1
+     join shop_categories sc on sc.shop_id = s.id and sc.category_id = $1
+     where s.status = 'A'
      order by s.created_at desc`,
     [category.id]
   );

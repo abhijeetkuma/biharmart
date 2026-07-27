@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import AdminSidebar from "@/components/AdminSidebar";
 import ShopForm from "@/components/ShopForm";
+import { type ShopHours } from "@/lib/shops";
 import connectionPool from "../../../../../../db";
 
 type Category = {
@@ -11,6 +12,11 @@ type Category = {
 };
 
 type Market = {
+  id: number;
+  name: string;
+};
+
+type Brand = {
   id: number;
   name: string;
 };
@@ -28,14 +34,32 @@ export default async function EditShopPage({
   const { id } = await params;
   const { error } = await searchParams;
 
-  const [shopResult, categoriesResult, marketsResult, imagesResult] = await Promise.all([
+  const [
+    shopResult,
+    categoriesResult,
+    marketsResult,
+    brandsResult,
+    imagesResult,
+    hoursResult,
+    shopBrandsResult,
+    shopCategoriesResult,
+    shopMarketsResult,
+  ] = await Promise.all([
     connectionPool.query("select * from shops where id = $1", [id]),
     connectionPool.query("select id, name from categories order by name"),
     connectionPool.query("select id, name from markets order by name"),
+    connectionPool.query("select id, name from brands order by name"),
     connectionPool.query(
       "select id, image_url, is_primary from shop_images where shop_id = $1 order by is_primary desc, id asc",
       [id]
     ),
+    connectionPool.query(
+      "select day_of_week, is_closed, opens_at, closes_at from shop_hours where shop_id = $1",
+      [id]
+    ),
+    connectionPool.query("select brand_id from shop_brands where shop_id = $1", [id]),
+    connectionPool.query("select category_id from shop_categories where shop_id = $1", [id]),
+    connectionPool.query("select market_id from shop_markets where shop_id = $1", [id]),
   ]);
 
   const shop = shopResult.rows[0];
@@ -43,7 +67,12 @@ export default async function EditShopPage({
 
   const categories: Category[] = categoriesResult.rows;
   const markets: Market[] = marketsResult.rows;
+  const brands: Brand[] = brandsResult.rows;
   const images: { id: number; image_url: string; is_primary: boolean }[] = imagesResult.rows;
+  const hours: ShopHours[] = hoursResult.rows;
+  const brandIds: number[] = shopBrandsResult.rows.map((row: { brand_id: number }) => row.brand_id);
+  const categoryIds: number[] = shopCategoriesResult.rows.map((row: { category_id: number }) => row.category_id);
+  const marketIds: number[] = shopMarketsResult.rows.map((row: { market_id: number }) => row.market_id);
 
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
@@ -102,23 +131,26 @@ export default async function EditShopPage({
           <ShopForm
             categories={categories}
             markets={markets}
+            brands={brands}
             action={`/api/admin/shops/${shop.id}`}
             submitLabel="Update Shop"
             values={{
               name: shop.name,
               description: shop.description,
-              category_id: shop.category_id,
-              market_id: shop.market_id,
               status: shop.status,
               address: shop.address,
+              area: shop.area,
+              landmark: shop.landmark,
               city: shop.city,
               state: shop.state,
               pincode: shop.pincode,
               phone: shop.phone,
               email: shop.email,
-              opening_time: shop.opening_time,
-              closing_time: shop.closing_time,
-              days_open: shop.days_open,
+              website: shop.website,
+              hours,
+              category_ids: categoryIds,
+              market_ids: marketIds,
+              brand_ids: brandIds,
               meta_title: shop.meta_title,
               meta_description: shop.meta_description,
               meta_keywords: shop.meta_keywords,

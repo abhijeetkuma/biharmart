@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { containerClass } from "@/lib/siteUi";
 
 const navLinks = [
@@ -13,34 +13,117 @@ const navLinks = [
   { href: "/company", label: "Company" },
 ];
 
+function SearchForm({ className }: { className?: string }) {
+  return (
+    <form action="/search" method="GET" className={className}>
+      <div className="relative w-full">
+        <svg
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.35-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="search"
+          name="q"
+          placeholder="Search shops, categories, markets..."
+          className="w-full rounded-full border border-gray-300 bg-gray-50 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+        />
+      </div>
+    </form>
+  );
+}
+
+function AccountLinks({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
+  const [account, setAccount] = useState<{ loggedIn: boolean; name?: string } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => res.json())
+      .then(setAccount)
+      .catch(() => setAccount({ loggedIn: false }));
+  }, []);
+
+  if (!account) return null;
+
+  if (account.loggedIn) {
+    return (
+      <div className={className}>
+        <Link
+          href="/dashboard"
+          onClick={onNavigate}
+          className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-black"
+        >
+          My Shops
+        </Link>
+        <form action="/api/auth/logout" method="POST">
+          <button
+            type="submit"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-black"
+          >
+            Logout
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className={className}>
+      <Link
+        href="/login"
+        onClick={onNavigate}
+        className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-black"
+      >
+        Login
+      </Link>
+      <Link
+        href="/register"
+        onClick={onNavigate}
+        className="rounded-lg bg-black px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+      >
+        Register
+      </Link>
+    </div>
+  );
+}
+
 export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200">
-      <div className={`${containerClass} flex items-center justify-between h-16`}>
-        <Link href="/" className="text-xl font-bold tracking-tight text-black" onClick={() => setOpen(false)}>
+      <div className={`${containerClass} flex items-center gap-4 h-16`}>
+        <Link href="/" className="text-xl font-bold tracking-tight text-black shrink-0" onClick={() => setOpen(false)}>
           Bihar Mart
         </Link>
 
-        <ul className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    isActive ? "bg-gray-100 text-black" : "text-gray-600 hover:text-black"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <SearchForm className="hidden md:block flex-1 max-w-md" />
+
+        <div className="hidden md:flex items-center gap-1 ml-auto">
+          <ul className="flex items-center gap-1">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      isActive ? "bg-gray-100 text-black" : "text-gray-600 hover:text-black"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <AccountLinks className="flex items-center gap-1 ml-2" />
+        </div>
 
         <button
           type="button"
@@ -60,24 +143,28 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <ul className="md:hidden border-t border-gray-200 px-4 py-2 flex flex-col">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive ? "bg-gray-100 text-black" : "text-gray-600 hover:bg-gray-100 hover:text-black"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="md:hidden border-t border-gray-200 px-4 py-2">
+          <SearchForm className="py-2" />
+          <ul className="flex flex-col">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive ? "bg-gray-100 text-black" : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <AccountLinks onNavigate={() => setOpen(false)} className="flex flex-col border-t border-gray-200 mt-2 pt-2" />
+        </div>
       )}
     </header>
   );
