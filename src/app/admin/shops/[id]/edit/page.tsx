@@ -80,10 +80,10 @@ export default async function EditShopPage({
       <main className="flex-1 p-8">
         <div className="max-w-2xl mx-auto">
           <Link href="/admin/shops" className="text-sm text-violet-600 hover:underline">
-            &larr; Back to Shops List
+            &larr; Back to Business Listings
           </Link>
           <div className="flex items-center justify-between mt-2 mb-6">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Shop</h1>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Business Listing</h1>
             <span className="text-sm text-slate-500">
               {shop.views_count} view{shop.views_count === 1 ? "" : "s"}
             </span>
@@ -133,7 +133,7 @@ export default async function EditShopPage({
             markets={markets}
             brands={brands}
             action={`/api/admin/shops/${shop.id}`}
-            submitLabel="Update Shop"
+            submitLabel="Update Business Listing"
             values={{
               name: shop.name,
               description: shop.description,

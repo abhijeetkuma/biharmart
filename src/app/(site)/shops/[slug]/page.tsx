@@ -93,7 +93,7 @@ export default async function ShopDetailPage({
     <div className={`${containerClass} py-10 sm:py-14 max-w-3xl`}>
       <ShopViewTracker slug={shop.slug} />
       <Link href="/shops" className="text-sm font-medium text-black hover:underline">
-        &larr; Back to Shops
+        &larr; Back to Business Listings
       </Link>
 
       <div className="mt-4 flex items-start justify-between gap-4 flex-wrap">

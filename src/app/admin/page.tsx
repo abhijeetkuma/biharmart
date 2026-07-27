@@ -19,7 +19,7 @@ export default async function AdminDashboard() {
   const totalMarkets = marketsResult.rows[0].count;
 
   const stats = [
-    { label: "Total Shops", value: totalShops },
+    { label: "Total Business Listings", value: totalShops },
     { label: "Total Categories", value: totalCategories },
     { label: "Total Markets", value: totalMarkets },
   ];

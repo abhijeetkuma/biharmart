@@ -59,7 +59,7 @@ export default function ShopForm({
   brands,
   action,
   values = {},
-  submitLabel = "Save Shop",
+  submitLabel = "Save Business Listing",
   showStatus = true,
 }: {
   categories: Category[];
@@ -74,7 +74,7 @@ export default function ShopForm({
     <form action={action} method="POST" encType="multipart/form-data" className="flex flex-col gap-6">
       <SectionCard title="Basic Info">
         <label className={labelClass}>
-          Shop Name
+          Business Name
           <input name="name" required defaultValue={values.name} className={inputClass} />
         </label>
 
@@ -242,7 +242,7 @@ export default function ShopForm({
 
       <SectionCard title="Images">
         <label className={labelClass}>
-          Shop Images
+          Business Listing Images
           <input name="images" type="file" accept="image/*" multiple className={inputClass} />
         </label>
       </SectionCard>

@@ -44,9 +44,9 @@ export default async function NewShopPage({
       <main className="flex-1 p-8">
         <div className="max-w-2xl mx-auto">
           <Link href="/admin/shops" className="text-sm text-violet-600 hover:underline">
-            &larr; Back to Shops List
+            &larr; Back to Business Listings
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2 mb-6">Add New Shop</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2 mb-6">Add New Business Listing</h1>
           {error && (
             <p className="rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-600 dark:text-red-400 mb-4">
               {error}
@@ -57,7 +57,7 @@ export default async function NewShopPage({
             markets={markets}
             brands={brands}
             action="/api/admin/shops"
-            submitLabel="Save Shop"
+            submitLabel="Save Business Listing"
           />
         </div>
       </main>

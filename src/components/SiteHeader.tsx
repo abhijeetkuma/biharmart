@@ -7,7 +7,7 @@ import { containerClass } from "@/lib/siteUi";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/shops", label: "Shops" },
+  { href: "/shops", label: "Business Listings" },
   { href: "/categories", label: "Categories" },
   { href: "/markets", label: "Markets" },
   { href: "/company", label: "Company" },
@@ -29,7 +29,7 @@ function SearchForm({ className }: { className?: string }) {
         <input
           type="search"
           name="q"
-          placeholder="Search shops, categories, markets..."
+          placeholder="Search business listings, categories, markets..."
           className="w-full rounded-full border border-gray-300 bg-gray-50 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
         />
       </div>
@@ -57,7 +57,7 @@ function AccountLinks({ onNavigate, className }: { onNavigate?: () => void; clas
           onClick={onNavigate}
           className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-black"
         >
-          My Shops
+          My Business Listings
         </Link>
         <form action="/api/auth/logout" method="POST">
           <button

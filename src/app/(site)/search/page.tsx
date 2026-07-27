@@ -65,7 +65,13 @@ export default async function SearchPage({
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-black">Search</h1>
         <form action="/search" method="GET" className="mt-4 flex gap-2 max-w-xl">
-          <input type="search" name="q" defaultValue={query} placeholder="Search shops, categories, markets..." className={inputClass} />
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            placeholder="Search business listings, categories, markets..."
+            className={inputClass}
+          />
           <button type="submit" className={primaryButtonClass}>
             Search
           </button>
@@ -133,7 +139,7 @@ export default async function SearchPage({
 
       {shops.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">Shops</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">Business Listings</h2>
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {shops.map((shop) => (
               <ShopCard key={shop.id} shop={shop} />

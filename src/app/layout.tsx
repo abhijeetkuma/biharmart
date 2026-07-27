@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Bihar Mart",
-  description: "Directory of shops, offices and companies in Bihar",
+  description: "Directory of business listings, offices and companies in Bihar",
 };
 
 export default function RootLayout({

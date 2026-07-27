@@ -38,12 +38,12 @@ export default async function MarketShopsPage({
       <div className="mt-4 mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-black">{market.name}</h1>
         <p className="text-sm text-gray-600 mt-1">
-          {shops.length} shop{shops.length === 1 ? "" : "s"} in this market
+          {shops.length} business listing{shops.length === 1 ? "" : "s"} in this market
         </p>
       </div>
 
       {shops.length === 0 ? (
-        <div className={`${cardClass} p-12 text-center text-gray-600`}>No shops in this market yet.</div>
+        <div className={`${cardClass} p-12 text-center text-gray-600`}>No business listings in this market yet.</div>
       ) : (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {shops.map((shop) => (

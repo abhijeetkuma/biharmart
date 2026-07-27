@@ -79,9 +79,9 @@ export default async function Shops({
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-black">Shops</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-black">Business Listings</h1>
         <p className="text-sm text-gray-600 mt-1">
-          {shops.length} shop{shops.length === 1 ? "" : "s"} listed
+          {shops.length} business listing{shops.length === 1 ? "" : "s"}
         </p>
       </div>
 
@@ -94,7 +94,7 @@ export default async function Shops({
 
       {shops.length === 0 ? (
         <div className={`${cardClass} p-12 text-center text-gray-600`}>
-          {hasFilters ? "No shops match these filters." : "No shops added yet."}
+          {hasFilters ? "No business listings match these filters." : "No business listings added yet."}
         </div>
       ) : (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">

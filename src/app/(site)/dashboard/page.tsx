@@ -59,15 +59,15 @@ export default async function DashboardPage() {
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-black">My Shops</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-black">My Business Listings</h1>
           <p className="text-sm text-gray-600 mt-1">
             {user ? `Welcome back, ${user.name}. ` : ""}
-            {shops.length} shop{shops.length === 1 ? "" : "s"} listed
+            {shops.length} business listing{shops.length === 1 ? "" : "s"}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/dashboard/shops/new" className={primaryButtonClass}>
-            + Add New Shop
+            + Add New Business Listing
           </Link>
           <form action="/api/auth/logout" method="POST">
             <button type="submit" className={secondaryButtonClass}>
@@ -79,7 +79,7 @@ export default async function DashboardPage() {
 
       {shops.length === 0 ? (
         <div className={`${cardClass} p-12 text-center text-gray-600`}>
-          You haven&apos;t added any shops yet.
+          You haven&apos;t added any business listings yet.
         </div>
       ) : (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -102,7 +102,7 @@ export default async function DashboardPage() {
                   href={`/dashboard/shops/${shop.id}/edit`}
                   className="mt-auto pt-2 text-sm font-medium text-black hover:underline"
                 >
-                  Edit Shop
+                  Edit Business Listing
                 </Link>
               </div>
             </div>

@@ -9,10 +9,10 @@ const menuGroups = [
     links: [{ href: "/admin", label: "Overview" }],
   },
   {
-    title: "Shops",
+    title: "Business Listings",
     links: [
-      { href: "/admin/shops", label: "Shops List" },
-      { href: "/admin/shops/new", label: "Add New Shop" },
+      { href: "/admin/shops", label: "Business Listings List" },
+      { href: "/admin/shops/new", label: "Add New Business Listing" },
     ],
   },
   {

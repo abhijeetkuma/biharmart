@@ -53,7 +53,7 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
 
   return (
     <div className={`${cardClass} mt-8 overflow-hidden`}>
-      <div role="tablist" aria-label="Shop details" className="flex border-b border-gray-200 overflow-x-auto">
+      <div role="tablist" aria-label="Business listing details" className="flex border-b border-gray-200 overflow-x-auto">
         {TABS.map((tab) => {
           const isActive = tab === active;
           return (

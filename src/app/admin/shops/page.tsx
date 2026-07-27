@@ -41,16 +41,18 @@ export default async function ShopsListPage() {
       <main className="flex-1 p-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Shops List</h1>
-            <p className="text-sm text-slate-500">{shops.length} shop{shops.length === 1 ? "" : "s"} total</p>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Business Listings</h1>
+            <p className="text-sm text-slate-500">
+              {shops.length} business listing{shops.length === 1 ? "" : "s"} total
+            </p>
           </div>
           <Link href="/admin/shops/new" className={primaryButtonClass}>
-            + Add New Shop
+            + Add New Business Listing
           </Link>
         </div>
 
         {shops.length === 0 ? (
-          <div className={`${cardClass} p-10 text-center text-slate-500`}>No shops added yet.</div>
+          <div className={`${cardClass} p-10 text-center text-slate-500`}>No business listings added yet.</div>
         ) : (
           <div className={`${cardClass} overflow-hidden`}>
             <div className="overflow-x-auto">

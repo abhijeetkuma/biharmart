@@ -31,16 +31,16 @@ const fallbackSlides: HeroSlide[] = [
   {
     id: "welcome",
     eyebrow: "Bihar's local business directory",
-    title: "Discover shops & markets across Bihar",
+    title: "Discover business listings & markets across Bihar",
     subtitle: "Find local businesses, offices and companies — all in one place.",
     image: null,
     href: "/shops",
-    ctaLabel: "Browse Shops",
+    ctaLabel: "Browse Business Listings",
   },
   {
     id: "list-your-shop",
     eyebrow: "For business owners",
-    title: "Get your shop discovered",
+    title: "Get your business listed",
     subtitle: "List your business on Bihar Mart and reach customers searching nearby.",
     image: null,
     href: "/company",
@@ -116,7 +116,7 @@ export default async function Home() {
       <div className={`${containerClass} py-6 sm:py-8`}>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: "Shops", value: stats.shops, href: "/shops" },
+            { label: "Business Listings", value: stats.shops, href: "/shops" },
             { label: "Categories", value: stats.categories, href: "/categories" },
             { label: "Markets", value: stats.markets, href: "/markets" },
             { label: "Brands", value: stats.brands, href: "/shops" },
@@ -168,7 +168,7 @@ export default async function Home() {
         <div className={`${containerClass} py-6 sm:py-10`}>
           <div className="flex items-end justify-between mb-5">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-black">Trending Shops</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-black">Trending Business Listings</h2>
               <p className="text-sm text-gray-600 mt-1">Most viewed listings right now</p>
             </div>
             <Link href="/shops" className="text-sm font-medium text-black hover:underline shrink-0">
@@ -189,7 +189,7 @@ export default async function Home() {
           <div className="flex items-end justify-between mb-5">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-black">Markets</h2>
-              <p className="text-sm text-gray-600 mt-1">Shop hubs across Bihar</p>
+              <p className="text-sm text-gray-600 mt-1">Business hubs across Bihar</p>
             </div>
             <Link href="/markets" className="text-sm font-medium text-black hover:underline shrink-0">
               View all &rarr;
@@ -248,14 +248,14 @@ export default async function Home() {
         <div className={`${cardClass} px-6 py-10 sm:py-14 text-center flex flex-col items-center gap-4`}>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-black">Own a business in Bihar?</h2>
           <p className="text-sm sm:text-base text-gray-600 max-w-xl">
-            Get listed on Bihar Mart and let customers find you across shops, categories and markets.
+            Get listed on Bihar Mart and let customers find you across business listings, categories and markets.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 mt-2 w-full sm:w-auto">
             <Link href="/company" className={`${primaryButtonClass} w-full sm:w-auto`}>
               Get in Touch
             </Link>
             <Link href="/shops" className={`${secondaryButtonClass} w-full sm:w-auto`}>
-              Browse Shops
+              Browse Business Listings
             </Link>
           </div>
         </div>

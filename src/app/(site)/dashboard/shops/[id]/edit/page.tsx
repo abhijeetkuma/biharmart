@@ -78,9 +78,9 @@ export default async function EditDashboardShopPage({
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="max-w-2xl mx-auto">
         <Link href="/dashboard" className="text-sm text-black hover:underline">
-          &larr; Back to My Shops
+          &larr; Back to My Business Listings
         </Link>
-        <h1 className="text-2xl font-bold text-black mt-2 mb-6">Edit Shop</h1>
+        <h1 className="text-2xl font-bold text-black mt-2 mb-6">Edit Business Listing</h1>
         {error && (
           <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600 mb-4">{error}</p>
         )}
@@ -104,7 +104,7 @@ export default async function EditDashboardShopPage({
           markets={markets}
           brands={brands}
           action={`/api/dashboard/shops/${shop.id}`}
-          submitLabel="Update Shop"
+          submitLabel="Update Business Listing"
           showStatus={false}
           values={{
             name: shop.name,

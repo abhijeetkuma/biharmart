@@ -62,12 +62,12 @@ export default async function CategoryShopsPage({
       <div className="mt-4 mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-black">{category.name}</h1>
         <p className="text-sm text-gray-600 mt-1">
-          {shops.length} shop{shops.length === 1 ? "" : "s"} in this category
+          {shops.length} business listing{shops.length === 1 ? "" : "s"} in this category
         </p>
       </div>
 
       {shops.length === 0 ? (
-        <div className={`${cardClass} p-12 text-center text-gray-600`}>No shops in this category yet.</div>
+        <div className={`${cardClass} p-12 text-center text-gray-600`}>No business listings in this category yet.</div>
       ) : (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {shops.map((shop) => (
