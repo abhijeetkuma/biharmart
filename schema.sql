@@ -225,3 +225,7 @@ create table if not exists malls (
 alter table shops add column if not exists area text;
 alter table shops add column if not exists landmark text;
 alter table shops add column if not exists website text;
+
+alter table shops add column if not exists brief_description text;
+alter table shops add column if not exists services text;
+alter table shops add column if not exists contact_person text;

@@ -1,5 +1,6 @@
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/lib/adminUi";
 import { WEEKDAYS, type ShopHours } from "@/lib/shops";
+import RichTextEditor from "@/components/RichTextEditorField";
 
 type Category = {
   id: number;
@@ -19,6 +20,9 @@ type Brand = {
 export type ShopFormValues = {
   name?: string;
   description?: string;
+  brief_description?: string;
+  services?: string;
+  contact_person?: string;
   status?: string;
   address?: string;
   area?: string;
@@ -79,11 +83,28 @@ export default function ShopForm({
         </label>
 
         <label className={labelClass}>
-          Description
+          Brief Description
           <textarea
-            name="description"
-            rows={4}
-            defaultValue={values.description}
+            name="brief_description"
+            rows={2}
+            placeholder="Short summary shown in listings and search results"
+            defaultValue={values.brief_description}
+            className={inputClass}
+          />
+        </label>
+
+        <label className={labelClass}>
+          Description
+          <RichTextEditor name="description" defaultValue={values.description} />
+        </label>
+
+        <label className={labelClass}>
+          Services
+          <textarea
+            name="services"
+            rows={3}
+            placeholder="One service per line"
+            defaultValue={values.services}
             className={inputClass}
           />
         </label>
@@ -164,6 +185,11 @@ export default function ShopForm({
       </SectionCard>
 
       <SectionCard title="Location & Contact">
+        <label className={labelClass}>
+          Contact Person
+          <input name="contact_person" defaultValue={values.contact_person} className={inputClass} />
+        </label>
+
         <label className={labelClass}>
           Address
           <input name="address" defaultValue={values.address} className={inputClass} />

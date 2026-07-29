@@ -2,10 +2,13 @@
 
 import { useRef, useState } from "react";
 import { badgeClass, cardClass } from "@/lib/siteUi";
-import { WEEKDAYS, type ShopHours } from "@/lib/weekdays";
+import { splitServices, WEEKDAYS, type ShopHours } from "@/lib/weekdays";
 
 export type ShopDetailTabsData = {
   description: string | null;
+  briefDescription: string | null;
+  services: string | null;
+  contactPerson: string | null;
   categories: { id: number; name: string }[];
   address: string | null;
   area: string | null;
@@ -98,9 +101,27 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
               ))}
             </div>
           )}
-          <p className="text-sm text-black leading-relaxed">
-            {shop.description || "No details added yet."}
-          </p>
+          {shop.briefDescription && (
+            <p className="mb-3 text-sm font-medium text-black leading-relaxed">{shop.briefDescription}</p>
+          )}
+          {shop.description ? (
+            <div
+              className="text-sm text-black leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-gray-300 [&_blockquote]:pl-3 [&_blockquote]:text-gray-600"
+              dangerouslySetInnerHTML={{ __html: shop.description }}
+            />
+          ) : (
+            <p className="text-sm text-black">No details added yet.</p>
+          )}
+          {splitServices(shop.services).length > 0 && (
+            <div className="mt-4">
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">Services</h3>
+              <ul className="list-disc pl-5 text-sm text-black leading-relaxed">
+                {splitServices(shop.services).map((service) => (
+                  <li key={service}>{service}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {shop.brands.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {shop.brands.map((brand) => (
@@ -137,8 +158,14 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
           aria-labelledby="tab-Contact"
           hidden={active !== "Contact"}
         >
-          {shop.phone || shop.email || shop.website ? (
+          {shop.contactPerson || shop.phone || shop.email || shop.website ? (
             <div className="flex flex-col gap-2">
+              {shop.contactPerson && (
+                <p className="text-sm text-black">
+                  <span className="text-gray-500">Contact Person: </span>
+                  {shop.contactPerson}
+                </p>
+              )}
               {shop.phone && (
                 <a href={`tel:${shop.phone}`} className="text-sm text-black hover:underline w-fit">
                   {shop.phone}

@@ -14,3 +14,11 @@ export type ShopHours = {
   opens_at: string | null;
   closes_at: string | null;
 };
+
+export function splitServices(value: string | null): string[] {
+  if (!value) return [];
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}

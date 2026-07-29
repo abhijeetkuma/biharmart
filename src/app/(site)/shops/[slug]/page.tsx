@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { badgeClass, containerClass } from "@/lib/siteUi";
 import ShopViewTracker from "@/components/ShopViewTracker";
 import ShopDetailTabs from "@/components/ShopDetailTabs";
-import { type ShopHours } from "@/lib/shops";
+import { stripHtml, type ShopHours } from "@/lib/shops";
 import connectionPool from "../../../../../db";
 
 type Shop = {
@@ -12,6 +12,9 @@ type Shop = {
   name: string;
   slug: string;
   description: string | null;
+  brief_description: string | null;
+  services: string | null;
+  contact_person: string | null;
   address: string | null;
   area: string | null;
   landmark: string | null;
@@ -52,7 +55,7 @@ export async function generateMetadata({
 
   return {
     title: shop.meta_title || shop.name,
-    description: shop.meta_description || shop.description || undefined,
+    description: shop.meta_description || shop.brief_description || stripHtml(shop.description) || undefined,
     keywords: shop.meta_keywords || undefined,
   };
 }
@@ -141,6 +144,9 @@ export default async function ShopDetailPage({
       <ShopDetailTabs
         shop={{
           description: shop.description,
+          briefDescription: shop.brief_description,
+          services: shop.services,
+          contactPerson: shop.contact_person,
           categories,
           address: shop.address,
           area: shop.area,

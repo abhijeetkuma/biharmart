@@ -109,6 +109,9 @@ export default async function EditDashboardShopPage({
           values={{
             name: shop.name,
             description: shop.description,
+            brief_description: shop.brief_description,
+            services: shop.services,
+            contact_person: shop.contact_person,
             status: shop.status,
             address: shop.address,
             area: shop.area,

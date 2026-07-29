@@ -12,6 +12,8 @@ import {
   saveShopHours,
   saveShopImages,
   saveShopMarkets,
+  sanitizeDescriptionHtml,
+  stripHtml,
 } from "@/lib/shops";
 import { slugify, uniqueSlug } from "@/lib/slug";
 import connectionPool from "../../../../../db";
@@ -33,21 +35,33 @@ export async function POST(request: NextRequest) {
     return existing.rows.length > 0;
   });
 
-  const description = fieldOrNull(formData, "description");
+  const description = sanitizeDescriptionHtml(fieldOrNull(formData, "description"));
+  const briefDescription = fieldOrNull(formData, "brief_description");
+  const services = fieldOrNull(formData, "services");
+  const contactPerson = fieldOrNull(formData, "contact_person");
   const address = fieldOrNull(formData, "address");
   const pincode = fieldOrNull(formData, "pincode");
   const phone = fieldOrNull(formData, "phone");
-  const autoMeta = buildShopMeta({ name, description, address, pincode, phone });
+  const autoMeta = buildShopMeta({
+    name,
+    description: briefDescription ?? stripHtml(description),
+    address,
+    pincode,
+    phone,
+  });
 
   const result = await connectionPool.query(
     `insert into shops
-      (name, slug, description, status, user_id, address, area, landmark, city, state, pincode, phone, email, website, meta_title, meta_description, meta_keywords)
-     values ($1,$2,$3,'P',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+      (name, slug, description, brief_description, services, contact_person, status, user_id, address, area, landmark, city, state, pincode, phone, email, website, meta_title, meta_description, meta_keywords)
+     values ($1,$2,$3,$4,$5,$6,'P',$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
      returning id`,
     [
       name,
       slug,
       description,
+      briefDescription,
+      services,
+      contactPerson,
       session.userId,
       address,
       fieldOrNull(formData, "area"),

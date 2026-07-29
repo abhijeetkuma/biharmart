@@ -1,13 +1,33 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import sanitizeHtml from "sanitize-html";
 import connectionPool from "../../db";
 import { WEEKDAYS, type ShopHours } from "./weekdays";
 
-export { WEEKDAYS, type ShopHours } from "./weekdays";
+export { WEEKDAYS, splitServices, type ShopHours } from "./weekdays";
 
 export function fieldOrNull(formData: FormData, key: string) {
   const value = String(formData.get(key) || "").trim();
   return value ? value : null;
+}
+
+export function sanitizeDescriptionHtml(html: string | null): string | null {
+  if (!html) return null;
+  const clean = sanitizeHtml(html, {
+    allowedTags: ["p", "br", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "a", "blockquote", "h2", "h3", "h4"],
+    allowedAttributes: { a: ["href", "target", "rel"] },
+    allowedSchemes: ["http", "https", "mailto"],
+    transformTags: {
+      a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "noopener noreferrer" }),
+    },
+  }).trim();
+  return clean ? clean : null;
+}
+
+export function stripHtml(html: string | null): string | null {
+  if (!html) return null;
+  const text = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }).trim();
+  return text ? text : null;
 }
 
 function truncate(text: string, max: number) {

@@ -12,6 +12,8 @@ import {
   saveShopHours,
   saveShopImages,
   saveShopMarkets,
+  sanitizeDescriptionHtml,
+  stripHtml,
 } from "@/lib/shops";
 import connectionPool from "../../../../../../db";
 
@@ -30,22 +32,35 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const status = String(formData.get("status") || "A") === "D" ? "D" : "A";
 
-  const description = fieldOrNull(formData, "description");
+  const description = sanitizeDescriptionHtml(fieldOrNull(formData, "description"));
+  const briefDescription = fieldOrNull(formData, "brief_description");
+  const services = fieldOrNull(formData, "services");
+  const contactPerson = fieldOrNull(formData, "contact_person");
   const address = fieldOrNull(formData, "address");
   const pincode = fieldOrNull(formData, "pincode");
   const phone = fieldOrNull(formData, "phone");
-  const autoMeta = buildShopMeta({ name, description, address, pincode, phone });
+  const autoMeta = buildShopMeta({
+    name,
+    description: briefDescription ?? stripHtml(description),
+    address,
+    pincode,
+    phone,
+  });
 
   const result = await connectionPool.query(
     `update shops set
-      name = $1, description = $2, status = $3, address = $4, area = $5, landmark = $6, city = $7, state = $8,
-      pincode = $9, phone = $10, email = $11, website = $12, meta_title = $13, meta_description = $14, meta_keywords = $15,
+      name = $1, description = $2, brief_description = $3, services = $4, contact_person = $5, status = $6,
+      address = $7, area = $8, landmark = $9, city = $10, state = $11,
+      pincode = $12, phone = $13, email = $14, website = $15, meta_title = $16, meta_description = $17, meta_keywords = $18,
       updated_at = now()
-     where id = $16
+     where id = $19
      returning id`,
     [
       name,
       description,
+      briefDescription,
+      services,
+      contactPerson,
       status,
       address,
       fieldOrNull(formData, "area"),
