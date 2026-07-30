@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
 
   const result = await connectionPool.query(
     `insert into shops
-      (name, slug, description, brief_description, services, contact_person, status, user_id, address, area, landmark, city, state, pincode, phone, email, website, meta_title, meta_description, meta_keywords)
+      (name, slug, description, brif_description, sevices, contactperson, status, user_id, address, area, landmark, city, state, pincode, phone, email, website, meta_title, meta_description, meta_keywords)
      values ($1,$2,$3,$4,$5,$6,'P',$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
      returning id`,
     [

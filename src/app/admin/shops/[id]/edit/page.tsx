@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import AdminSidebar from "@/components/AdminSidebar";
 import ShopForm from "@/components/ShopForm";
+import type { CityOption, StateOption } from "@/components/CityStateFields";
 import { type ShopHours } from "@/lib/shops";
 import connectionPool from "../../../../../../db";
 
@@ -44,8 +45,13 @@ export default async function EditShopPage({
     shopBrandsResult,
     shopCategoriesResult,
     shopMarketsResult,
+    statesResult,
+    citiesResult,
   ] = await Promise.all([
-    connectionPool.query("select * from shops where id = $1", [id]),
+    connectionPool.query(
+      "select *, brif_description as brief_description, sevices as services, contactperson as contact_person from shops where id = $1",
+      [id]
+    ),
     connectionPool.query("select id, name from categories order by name"),
     connectionPool.query("select id, name from markets order by name"),
     connectionPool.query("select id, name from brands order by name"),
@@ -60,6 +66,8 @@ export default async function EditShopPage({
     connectionPool.query("select brand_id from shop_brands where shop_id = $1", [id]),
     connectionPool.query("select category_id from shop_categories where shop_id = $1", [id]),
     connectionPool.query("select market_id from shop_markets where shop_id = $1", [id]),
+    connectionPool.query("select sid, statename from states where status = 'A' order by statename"),
+    connectionPool.query("select cid, cityname, stateid from citys where status = 'A' order by cityname"),
   ]);
 
   const shop = shopResult.rows[0];
@@ -73,6 +81,8 @@ export default async function EditShopPage({
   const brandIds: number[] = shopBrandsResult.rows.map((row: { brand_id: number }) => row.brand_id);
   const categoryIds: number[] = shopCategoriesResult.rows.map((row: { category_id: number }) => row.category_id);
   const marketIds: number[] = shopMarketsResult.rows.map((row: { market_id: number }) => row.market_id);
+  const states: StateOption[] = statesResult.rows;
+  const cities: CityOption[] = citiesResult.rows;
 
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
@@ -132,6 +142,8 @@ export default async function EditShopPage({
             categories={categories}
             markets={markets}
             brands={brands}
+            states={states}
+            cities={cities}
             action={`/api/admin/shops/${shop.id}`}
             submitLabel="Update Business Listing"
             values={{

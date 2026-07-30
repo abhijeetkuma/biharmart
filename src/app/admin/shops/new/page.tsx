@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import AdminSidebar from "@/components/AdminSidebar";
 import ShopForm from "@/components/ShopForm";
+import type { CityOption, StateOption } from "@/components/CityStateFields";
 import connectionPool from "../../../../../db";
 
 type Category = {
@@ -29,14 +30,18 @@ export default async function NewShopPage({
   if (!session) redirect("/admin/login");
 
   const { error } = await searchParams;
-  const [categoriesResult, marketsResult, brandsResult] = await Promise.all([
+  const [categoriesResult, marketsResult, brandsResult, statesResult, citiesResult] = await Promise.all([
     connectionPool.query("select id, name from categories order by name"),
     connectionPool.query("select id, name from markets order by name"),
     connectionPool.query("select id, name from brands order by name"),
+    connectionPool.query("select sid, statename from states where status = 'A' order by statename"),
+    connectionPool.query("select cid, cityname, stateid from citys where status = 'A' order by cityname"),
   ]);
   const categories: Category[] = categoriesResult.rows;
   const markets: Market[] = marketsResult.rows;
   const brands: Brand[] = brandsResult.rows;
+  const states: StateOption[] = statesResult.rows;
+  const cities: CityOption[] = citiesResult.rows;
 
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
@@ -56,6 +61,8 @@ export default async function NewShopPage({
             categories={categories}
             markets={markets}
             brands={brands}
+            states={states}
+            cities={cities}
             action="/api/admin/shops"
             submitLabel="Save Business Listing"
           />

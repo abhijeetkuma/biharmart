@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserSession } from "@/lib/userAuth";
-import ShopForm from "@/components/ShopForm";
+import ShopFormWizard from "@/components/ShopFormWizard";
+import type { CityOption, StateOption } from "@/components/CityStateFields";
 import { containerClass } from "@/lib/siteUi";
 import connectionPool from "../../../../../../db";
 
@@ -29,14 +30,18 @@ export default async function NewDashboardShopPage({
   if (!session) redirect("/login");
 
   const { error } = await searchParams;
-  const [categoriesResult, marketsResult, brandsResult] = await Promise.all([
+  const [categoriesResult, marketsResult, brandsResult, statesResult, citiesResult] = await Promise.all([
     connectionPool.query("select id, name from categories order by name"),
     connectionPool.query("select id, name from markets order by name"),
     connectionPool.query("select id, name from brands order by name"),
+    connectionPool.query("select sid, statename from states where status = 'A' order by statename"),
+    connectionPool.query("select cid, cityname, stateid from citys where status = 'A' order by cityname"),
   ]);
   const categories: Category[] = categoriesResult.rows;
   const markets: Market[] = marketsResult.rows;
   const brands: Brand[] = brandsResult.rows;
+  const states: StateOption[] = statesResult.rows;
+  const cities: CityOption[] = citiesResult.rows;
 
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
@@ -51,10 +56,12 @@ export default async function NewDashboardShopPage({
         {error && (
           <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600 mb-4">{error}</p>
         )}
-        <ShopForm
+        <ShopFormWizard
           categories={categories}
           markets={markets}
           brands={brands}
+          states={states}
+          cities={cities}
           action="/api/dashboard/shops"
           submitLabel="Submit Business Listing"
           showStatus={false}

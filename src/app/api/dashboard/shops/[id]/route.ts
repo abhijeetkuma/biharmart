@@ -50,7 +50,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const result = await connectionPool.query(
     `update shops set
-      name = $1, description = $2, brief_description = $3, services = $4, contact_person = $5,
+      name = $1, description = $2, brif_description = $3, sevices = $4, contactperson = $5,
       address = $6, area = $7, landmark = $8, city = $9, state = $10,
       pincode = $11, phone = $12, email = $13, website = $14, meta_title = $15, meta_description = $16, meta_keywords = $17,
       updated_at = now()

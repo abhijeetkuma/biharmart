@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { badgeClass, cardClass } from "@/lib/siteUi";
 import { splitServices, WEEKDAYS, type ShopHours } from "@/lib/weekdays";
+import { MapPinIcon, PhoneIcon, MailIcon, GlobeIcon } from "@/components/icons";
 
 export type ShopDetailTabsData = {
   description: string | null;
@@ -139,7 +140,10 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
           aria-labelledby="tab-Location"
           hidden={active !== "Location"}
         >
-          <p className="text-sm text-black leading-relaxed">{locationText || "No location added yet."}</p>
+          <p className="flex items-start gap-2 text-sm text-black leading-relaxed">
+            {locationText && <MapPinIcon className="h-4 w-4 mt-0.5 shrink-0 text-gray-500" />}
+            {locationText || "No location added yet."}
+          </p>
           {mapsHref && (
             <a
               href={mapsHref}
@@ -167,12 +171,14 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
                 </p>
               )}
               {shop.phone && (
-                <a href={`tel:${shop.phone}`} className="text-sm text-black hover:underline w-fit">
+                <a href={`tel:${shop.phone}`} className="flex items-center gap-2 text-sm text-black hover:underline w-fit">
+                  <PhoneIcon className="h-4 w-4 shrink-0 text-gray-500" />
                   {shop.phone}
                 </a>
               )}
               {shop.email && (
-                <a href={`mailto:${shop.email}`} className="text-sm text-black hover:underline w-fit">
+                <a href={`mailto:${shop.email}`} className="flex items-center gap-2 text-sm text-black hover:underline w-fit">
+                  <MailIcon className="h-4 w-4 shrink-0 text-gray-500" />
                   {shop.email}
                 </a>
               )}
@@ -181,8 +187,9 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
                   href={shop.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-black hover:underline w-fit"
+                  className="flex items-center gap-2 text-sm text-black hover:underline w-fit"
                 >
+                  <GlobeIcon className="h-4 w-4 shrink-0 text-gray-500" />
                   {shop.website}
                 </a>
               )}

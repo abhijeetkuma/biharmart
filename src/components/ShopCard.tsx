@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { badgeClass, cardClass } from "@/lib/siteUi";
 import { stripHtml } from "@/lib/shops";
+import { MapPinIcon, PhoneIcon } from "@/components/icons";
 
 export type ShopCardData = {
   id: number;
@@ -37,11 +38,17 @@ export default function ShopCard({ shop }: { shop: ShopCardData }) {
         )}
         <div className="mt-auto pt-2 flex flex-col gap-0.5">
           {(shop.address || shop.city) && (
-            <p className="text-sm text-gray-600">
+            <p className="flex items-start gap-1.5 text-sm text-gray-600">
+              <MapPinIcon className="h-4 w-4 mt-0.5 shrink-0 text-gray-400" />
               {[shop.address, shop.city, shop.state].filter(Boolean).join(", ")}
             </p>
           )}
-          {shop.phone && <p className="text-sm text-gray-600">{shop.phone}</p>}
+          {shop.phone && (
+            <p className="flex items-center gap-1.5 text-sm text-gray-600">
+              <PhoneIcon className="h-4 w-4 shrink-0 text-gray-400" />
+              {shop.phone}
+            </p>
+          )}
         </div>
       </div>
     </Link>

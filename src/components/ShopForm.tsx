@@ -1,6 +1,7 @@
 import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/lib/adminUi";
 import { WEEKDAYS, type ShopHours } from "@/lib/shops";
 import RichTextEditor from "@/components/RichTextEditorField";
+import CityStateFields, { type CityOption, type StateOption } from "@/components/CityStateFields";
 
 type Category = {
   id: number;
@@ -61,6 +62,8 @@ export default function ShopForm({
   categories,
   markets,
   brands,
+  states,
+  cities,
   action,
   values = {},
   submitLabel = "Save Business Listing",
@@ -69,6 +72,8 @@ export default function ShopForm({
   categories: Category[];
   markets: Market[];
   brands: Brand[];
+  states: StateOption[];
+  cities: CityOption[];
   action: string;
   values?: ShopFormValues;
   submitLabel?: string;
@@ -204,14 +209,14 @@ export default function ShopForm({
             Landmark
             <input name="landmark" defaultValue={values.landmark} className={inputClass} />
           </label>
-          <label className={labelClass}>
-            City
-            <input name="city" defaultValue={values.city} className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            State
-            <input name="state" defaultValue={values.state ?? "Bihar"} className={inputClass} />
-          </label>
+          <CityStateFields
+            states={states}
+            cities={cities}
+            defaultState={values.state ?? "Bihar"}
+            defaultCity={values.city}
+            labelClassName={labelClass}
+            inputClassName={inputClass}
+          />
           <label className={labelClass}>
             Pincode
             <input name="pincode" defaultValue={values.pincode} className={inputClass} />

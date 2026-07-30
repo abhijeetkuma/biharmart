@@ -2,6 +2,7 @@ import Link from "next/link";
 import { badgeClass, cardClass, containerClass, inputClass, primaryButtonClass } from "@/lib/siteUi";
 import ShopCard, { type ShopCardData } from "@/components/ShopCard";
 import { logSearch } from "@/lib/search";
+import { CITY_JOIN_SQL, CITY_NAME_EXPR, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/shops";
 import connectionPool from "../../../../db";
 
 type CategoryResult = { id: number; name: string; slug: string };
@@ -27,13 +28,15 @@ export default async function SearchPage({
     const like = `%${query}%`;
     const [shopsResult, categoriesResult, marketsResult, brandsResult] = await Promise.all([
       connectionPool.query(
-        `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone,
+        `select s.id, s.slug, s.name, s.description, s.address, ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL}, s.phone,
           (select string_agg(c.name, ', ' order by c.name)
            from shop_categories sc join categories c on c.id = sc.category_id
            where sc.shop_id = s.id) as category_names,
           (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
          from shops s
-         where s.status = 'A' and (s.name ilike $1 or s.description ilike $1 or s.address ilike $1 or s.city ilike $1)
+         ${CITY_JOIN_SQL}
+         ${STATE_JOIN_SQL}
+         where s.status = 'A' and (s.name ilike $1 or s.description ilike $1 or s.address ilike $1 or ${CITY_NAME_EXPR} ilike $1)
          order by s.views_count desc, s.created_at desc
          limit 24`,
         [like]

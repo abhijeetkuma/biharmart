@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cardClass, containerClass } from "@/lib/siteUi";
 import ShopCard, { type ShopCardData } from "@/components/ShopCard";
+import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/shops";
 import connectionPool from "../../../../../db";
 
 export default async function MarketShopsPage({
@@ -16,12 +17,14 @@ export default async function MarketShopsPage({
   if (!market) notFound();
 
   const shopsResult = await connectionPool.query(
-    `select s.id, s.slug, s.name, s.description, s.address, s.city, s.state, s.phone,
+    `select s.id, s.slug, s.name, s.description, s.address, ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL}, s.phone,
       (select string_agg(c.name, ', ' order by c.name)
        from shop_categories sc join categories c on c.id = sc.category_id
        where sc.shop_id = s.id) as category_names,
       (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
      from shops s
+     ${CITY_JOIN_SQL}
+     ${STATE_JOIN_SQL}
      join shop_markets sm on sm.shop_id = s.id and sm.market_id = $1
      where s.status = 'A'
      order by s.created_at desc`,

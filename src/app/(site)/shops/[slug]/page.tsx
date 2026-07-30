@@ -4,7 +4,14 @@ import { notFound } from "next/navigation";
 import { badgeClass, containerClass } from "@/lib/siteUi";
 import ShopViewTracker from "@/components/ShopViewTracker";
 import ShopDetailTabs from "@/components/ShopDetailTabs";
-import { stripHtml, type ShopHours } from "@/lib/shops";
+import {
+  stripHtml,
+  CITY_JOIN_SQL,
+  CITY_SELECT_SQL,
+  STATE_JOIN_SQL,
+  STATE_SELECT_SQL,
+  type ShopHours,
+} from "@/lib/shops";
 import connectionPool from "../../../../../db";
 
 type Shop = {
@@ -38,7 +45,12 @@ type ShopImage = {
 
 async function getShop(slug: string) {
   const result = await connectionPool.query(
-    `select s.* from shops s where s.slug = $1 and s.status = 'A'`,
+    `select s.*, s.brif_description as brief_description, s.sevices as services, s.contactperson as contact_person,
+       ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL}
+     from shops s
+     ${CITY_JOIN_SQL}
+     ${STATE_JOIN_SQL}
+     where s.slug = $1 and s.status = 'A'`,
     [slug]
   );
   return (result.rows[0] as Shop) ?? null;

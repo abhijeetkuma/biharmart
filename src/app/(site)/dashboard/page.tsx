@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUserSession, getUserById } from "@/lib/userAuth";
 import { cardClass, containerClass, primaryButtonClass, secondaryButtonClass } from "@/lib/siteUi";
+import { CITY_JOIN_SQL, CITY_SELECT_SQL } from "@/lib/shops";
 import connectionPool from "../../../../db";
 
 type Shop = {
@@ -42,12 +43,13 @@ export default async function DashboardPage() {
   const [user, shopsResult] = await Promise.all([
     getUserById(session.userId),
     connectionPool.query(
-      `select s.id, s.name, s.city, s.status,
+      `select s.id, s.name, ${CITY_SELECT_SQL}, s.status,
         (select string_agg(c.name, ', ' order by c.name)
          from shop_categories sc join categories c on c.id = sc.category_id
          where sc.shop_id = s.id) as category_names,
         (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
        from shops s
+       ${CITY_JOIN_SQL}
        where s.user_id = $1
        order by s.created_at desc`,
       [session.userId]

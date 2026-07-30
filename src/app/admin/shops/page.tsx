@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import AdminSidebar from "@/components/AdminSidebar";
 import { cardClass, primaryButtonClass } from "@/lib/adminUi";
+import { CITY_JOIN_SQL, CITY_SELECT_SQL } from "@/lib/shops";
 import connectionPool from "../../../../db";
 
 type Shop = {
@@ -23,13 +24,14 @@ export default async function ShopsListPage() {
   if (!session) redirect("/admin/login");
 
   const result = await connectionPool.query(`
-    select s.id, s.name, s.city, s.phone, s.status, s.views_count,
+    select s.id, s.name, ${CITY_SELECT_SQL}, s.phone, s.status, s.views_count,
       (select string_agg(c.name, ', ' order by c.name)
        from shop_categories sc join categories c on c.id = sc.category_id
        where sc.shop_id = s.id) as category_names,
       (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image,
       u.name as owner_name, u.email as owner_email
     from shops s
+    ${CITY_JOIN_SQL}
     left join users u on u.id = s.user_id
     order by s.created_at desc
   `);

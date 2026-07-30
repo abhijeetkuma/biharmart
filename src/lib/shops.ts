@@ -11,6 +11,17 @@ export function fieldOrNull(formData: FormData, key: string) {
   return value ? value : null;
 }
 
+// shops.city/shops.state store the citys.cid / states.sid as text (the dropdown's
+// option value). These joins + expressions resolve that id to the display name at
+// query time. Rows that still hold a plain name (older data saved before the id-based
+// dropdown) pass through unchanged since the numeric-only join condition won't match.
+export const CITY_JOIN_SQL = "left join citys rc on s.city ~ '^[0-9]+$' and rc.cid = s.city::int";
+export const STATE_JOIN_SQL = "left join states rs on s.state ~ '^[0-9]+$' and rs.sid = s.state::int";
+export const CITY_NAME_EXPR = "coalesce(rc.cityname, s.city)";
+export const STATE_NAME_EXPR = "coalesce(rs.statename, s.state)";
+export const CITY_SELECT_SQL = `${CITY_NAME_EXPR} as city`;
+export const STATE_SELECT_SQL = `${STATE_NAME_EXPR} as state`;
+
 export function sanitizeDescriptionHtml(html: string | null): string | null {
   if (!html) return null;
   const clean = sanitizeHtml(html, {
