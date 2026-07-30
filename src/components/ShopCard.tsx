@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { badgeClass, cardClass } from "@/lib/siteUi";
+import { badgeClass, cardClass, secondaryButtonClass } from "@/lib/siteUi";
 import { stripHtml } from "@/lib/shops";
 import { MapPinIcon, PhoneIcon } from "@/components/icons";
+import EnquiryModal from "@/components/EnquiryModal";
 
 export type ShopCardData = {
   id: number;
@@ -50,6 +51,11 @@ export default function ShopCard({ shop }: { shop: ShopCardData }) {
             </p>
           )}
         </div>
+        <EnquiryModal
+          slug={shop.slug}
+          shopName={shop.name}
+          buttonClassName={`${secondaryButtonClass} w-full mt-1`}
+        />
       </div>
     </Link>
   );

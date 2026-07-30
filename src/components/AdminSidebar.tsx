@@ -36,6 +36,10 @@ const menuGroups = [
       { href: "/admin/brands/new", label: "Add New Brand" },
     ],
   },
+  {
+    title: "Enquiries",
+    links: [{ href: "/admin/enquiries", label: "Enquiries List" }],
+  },
 ];
 
 export default function AdminSidebar() {

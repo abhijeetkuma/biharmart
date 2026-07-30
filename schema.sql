@@ -229,3 +229,15 @@ alter table shops add column if not exists website text;
 alter table shops add column if not exists brif_description text;
 alter table shops add column if not exists sevices text;
 alter table shops add column if not exists contactperson text;
+
+create table if not exists enquiries (
+    id serial primary key,
+    shop_id integer not null references shops(id) on delete cascade,
+    name text not null,
+    email text not null,
+    mobile text not null,
+    city text,
+    comment text,
+    status text not null default 'P' check (status in ('A', 'P', 'D')),
+    created_at timestamptz not null default now()
+);

@@ -100,12 +100,20 @@ export default async function DashboardPage() {
                 </div>
                 <p className="text-sm text-gray-600">{shop.category_names ?? "Uncategorized"}</p>
                 <p className="text-sm text-gray-500">{shop.city ?? "-"}</p>
-                <Link
-                  href={`/dashboard/shops/${shop.id}/edit`}
-                  className="mt-auto pt-2 text-sm font-medium text-black hover:underline"
-                >
-                  Edit Business Listing
-                </Link>
+                <div className="mt-auto pt-2 flex items-center gap-4">
+                  <Link
+                    href={`/dashboard/shops/${shop.id}/edit`}
+                    className="text-sm font-medium text-black hover:underline"
+                  >
+                    Edit Business Listing
+                  </Link>
+                  <Link
+                    href={`/dashboard/shops/${shop.id}/enquiries`}
+                    className="text-sm font-medium text-black hover:underline"
+                  >
+                    View Enquiries
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

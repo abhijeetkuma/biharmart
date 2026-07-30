@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { badgeClass, containerClass } from "@/lib/siteUi";
 import ShopViewTracker from "@/components/ShopViewTracker";
 import ShopDetailTabs from "@/components/ShopDetailTabs";
+import EnquiryModal from "@/components/EnquiryModal";
 import {
   stripHtml,
   CITY_JOIN_SQL,
@@ -173,6 +174,10 @@ export default async function ShopDetailPage({
           brands,
         }}
       />
+
+      <div className="mt-8">
+        <EnquiryModal slug={shop.slug} shopName={shop.name} />
+      </div>
     </div>
   );
 }
