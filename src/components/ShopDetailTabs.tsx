@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { badgeClass, cardClass } from "@/lib/siteUi";
 import { splitServices, WEEKDAYS, type ShopHours } from "@/lib/weekdays";
 import { MapPinIcon, PhoneIcon, MailIcon, GlobeIcon } from "@/components/icons";
@@ -35,12 +36,23 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
   const [active, setActive] = useState<Tab>("Details");
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  const hasHoursData = shop.hours.some((h) => h.is_closed || h.opens_at || h.closes_at);
+
   const locationText = [shop.address, shop.area, shop.landmark, shop.city, shop.state, shop.pincode]
     .filter(Boolean)
     .join(", ");
   const mapsHref = locationText
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationText)}`
     : null;
+
+  const locationParts: { text: string; href?: string }[] = [
+    shop.address ? { text: shop.address } : null,
+    shop.area ? { text: shop.area, href: `/shops?area=${encodeURIComponent(shop.area)}` } : null,
+    shop.landmark ? { text: shop.landmark } : null,
+    shop.city ? { text: shop.city } : null,
+    shop.state ? { text: shop.state } : null,
+    shop.pincode ? { text: shop.pincode, href: `/shops?pincode=${encodeURIComponent(shop.pincode)}` } : null,
+  ].filter((part): part is { text: string; href?: string } => part !== null);
 
   function onKeyDown(e: React.KeyboardEvent) {
     const currentIndex = TABS.indexOf(active);
@@ -96,9 +108,13 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
           {shop.categories.length > 0 && (
             <div className="mb-3 flex flex-wrap gap-2">
               {shop.categories.map((category) => (
-                <span key={category.id} className={badgeClass}>
+                <Link
+                  key={category.id}
+                  href={`/shops?category=${category.id}`}
+                  className={`${badgeClass} hover:bg-gray-200 transition-colors`}
+                >
                   {category.name}
-                </span>
+                </Link>
               ))}
             </div>
           )}
@@ -141,8 +157,25 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
           hidden={active !== "Location"}
         >
           <p className="flex items-start gap-2 text-sm text-black leading-relaxed">
-            {locationText && <MapPinIcon className="h-4 w-4 mt-0.5 shrink-0 text-gray-500" />}
-            {locationText || "No location added yet."}
+            {locationParts.length > 0 && <MapPinIcon className="h-4 w-4 mt-0.5 shrink-0 text-gray-500" />}
+            {locationParts.length > 0 ? (
+              <span>
+                {locationParts.map((part, i) => (
+                  <span key={i}>
+                    {part.href ? (
+                      <Link href={part.href} className="font-medium text-black underline hover:no-underline">
+                        {part.text}
+                      </Link>
+                    ) : (
+                      part.text
+                    )}
+                    {i < locationParts.length - 1 && ", "}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              "No location added yet."
+            )}
           </p>
           {mapsHref && (
             <a
@@ -200,7 +233,7 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
         </div>
 
         <div role="tabpanel" id="panel-Hours" aria-labelledby="tab-Hours" hidden={active !== "Hours"}>
-          {shop.hours.length > 0 ? (
+          {hasHoursData ? (
             <div className="flex flex-col gap-1.5">
               {WEEKDAYS.map((day) => {
                 const dayHours = shop.hours.find((h) => h.day_of_week === day.value);
@@ -217,7 +250,7 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
               })}
             </div>
           ) : (
-            <p className="text-sm text-black">No hours added yet.</p>
+            <p className="text-sm text-black">Data not available</p>
           )}
         </div>
       </div>

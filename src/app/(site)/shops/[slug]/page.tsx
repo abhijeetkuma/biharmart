@@ -117,9 +117,13 @@ export default async function ShopDetailPage({
         {categories.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {categories.map((category) => (
-              <span key={category.id} className={badgeClass}>
+              <Link
+                key={category.id}
+                href={`/shops?category=${category.id}`}
+                className={`${badgeClass} hover:bg-gray-200 transition-colors`}
+              >
                 {category.name}
-              </span>
+              </Link>
             ))}
           </div>
         )}
