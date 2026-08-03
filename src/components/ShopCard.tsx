@@ -1,8 +1,16 @@
 import Link from "next/link";
 import { badgeClass, cardClass, secondaryButtonClass } from "@/lib/siteUi";
-import { stripHtml } from "@/lib/shops";
 import { MapPinIcon, PhoneIcon } from "@/components/icons";
 import EnquiryModal from "@/components/EnquiryModal";
+
+// Local, dependency-free tag stripper for the plain-text preview below — this component
+// is rendered from the client-side ShopsGrid, so it must not pull in server-only modules
+// (lib/shops.ts imports the pg driver / node fs, which can't be bundled for the browser).
+function stripHtmlPreview(html: string | null): string | null {
+  if (!html) return null;
+  const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return text ? text : null;
+}
 
 export type ShopCardData = {
   id: number;
@@ -35,7 +43,7 @@ export default function ShopCard({ shop }: { shop: ShopCardData }) {
           {shop.category_names && <span className={`${badgeClass} shrink-0`}>{shop.category_names}</span>}
         </div>
         {shop.description && (
-          <p className="text-sm text-gray-600 line-clamp-2">{stripHtml(shop.description)}</p>
+          <p className="text-sm text-gray-600 line-clamp-2">{stripHtmlPreview(shop.description)}</p>
         )}
         <div className="mt-auto pt-2 flex flex-col gap-0.5">
           {(shop.address || shop.city) && (
