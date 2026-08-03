@@ -1,44 +1,135 @@
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import AdminSidebar from "@/components/AdminSidebar";
-import { cardClass } from "@/lib/adminUi";
-import connectionPool from "../../../db";
+import Link from "next/link";
+import { cardClass, pageHeadingClass } from "@/lib/adminUi";
+import connectionPool from "@/lib/db";
+import StatTile from "@/components/admin/StatTile";
+import StatusBadge from "@/components/admin/StatusBadge";
+import TrendLine from "@/components/admin/charts/TrendLine";
+import HorizontalBarBreakdown from "@/components/admin/charts/HorizontalBarBreakdown";
+import SegmentedBar from "@/components/admin/charts/SegmentedBar";
+
+const STATUS_LABEL: Record<string, string> = { A: "Active", P: "Pending", D: "Inactive" };
+const STATUS_TONE: Record<string, "good" | "warning" | "neutral"> = { A: "good", P: "warning", D: "neutral" };
 
 export default async function AdminDashboard() {
-  const session = await getSession();
-  if (!session) redirect("/admin/login");
+  const [kpiResult, statusResult, categoryResult, topShopsResult, recentEnquiriesResult, trendResult] =
+    await Promise.all([
+      connectionPool.query(`
+        select
+          (select count(*) from shops)::int as total_shops,
+          (select count(*) from shops where status = 'P')::int as pending_shops,
+          (select count(*) from enquiries)::int as total_enquiries,
+          (select count(*) from enquiries where status = 'P')::int as pending_enquiries
+      `),
+      connectionPool.query("select status, count(*)::int as count from shops group by status"),
+      connectionPool.query(`
+        select c.name as label, count(*)::int as value
+        from shop_categories sc join categories c on c.id = sc.category_id
+        group by c.name order by value desc limit 8
+      `),
+      connectionPool.query("select id, name, views_count from shops order by views_count desc limit 5"),
+      connectionPool.query(`
+        select e.id, e.name, e.status, e.created_at, s.name as shop_name
+        from enquiries e join shops s on s.id = e.shop_id
+        order by e.created_at desc limit 5
+      `),
+      connectionPool.query(`
+        select d::date as day, count(e.id)::int as count
+        from generate_series(current_date - interval '29 days', current_date, interval '1 day') d
+        left join enquiries e on e.created_at::date = d::date
+        group by d order by d
+      `),
+    ]);
 
-  const [shopsResult, categoriesResult, marketsResult] = await Promise.all([
-    connectionPool.query("select count(*)::int as count from shops"),
-    connectionPool.query("select count(*)::int as count from categories"),
-    connectionPool.query("select count(*)::int as count from markets"),
-  ]);
+  const kpis = kpiResult.rows[0];
+  const statusBreakdown: { status: string; count: number }[] = statusResult.rows;
+  const categoryBreakdown: { label: string; value: number }[] = categoryResult.rows;
+  const topShops: { id: number; name: string; views_count: number }[] = topShopsResult.rows;
+  const recentEnquiries: { id: number; name: string; status: string; created_at: string; shop_name: string }[] =
+    recentEnquiriesResult.rows;
+  const trend: { day: string; count: number }[] = trendResult.rows;
 
-  const totalShops = shopsResult.rows[0].count;
-  const totalCategories = categoriesResult.rows[0].count;
-  const totalMarkets = marketsResult.rows[0].count;
+  const trendPoints = trend.map((row) => ({
+    date: new Date(row.day).toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+    value: row.count,
+  }));
 
-  const stats = [
-    { label: "Total Business Listings", value: totalShops },
-    { label: "Total Categories", value: totalCategories },
-    { label: "Total Markets", value: totalMarkets },
-  ];
+  const segments = statusBreakdown.map((row) => ({
+    label: STATUS_LABEL[row.status] ?? row.status,
+    value: row.count,
+    tone: STATUS_TONE[row.status] ?? "neutral",
+  }));
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
-      <AdminSidebar />
-      <main className="flex-1 p-8">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Dashboard</h1>
+    <div className="flex flex-col gap-6">
+      <h1 className={pageHeadingClass}>Dashboard</h1>
 
-        <div className="grid gap-4 sm:grid-cols-3 max-w-3xl">
-          {stats.map((stat) => (
-            <div key={stat.label} className={`${cardClass} p-6`}>
-              <p className="text-sm font-medium text-slate-500">{stat.label}</p>
-              <p className="mt-2 text-4xl font-bold text-violet-600">{stat.value}</p>
-            </div>
-          ))}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatTile label="Total Listings" value={kpis.total_shops} />
+        <StatTile
+          label="Pending Approvals"
+          value={kpis.pending_shops}
+          tone={kpis.pending_shops > 0 ? "warning" : "neutral"}
+        />
+        <StatTile label="Total Enquiries" value={kpis.total_enquiries} />
+        <StatTile
+          label="Pending Enquiries"
+          value={kpis.pending_enquiries}
+          tone={kpis.pending_enquiries > 0 ? "warning" : "neutral"}
+        />
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        <div className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold text-admin-ink mb-4">Enquiries — last 30 days</h2>
+          <TrendLine points={trendPoints} />
         </div>
-      </main>
+        <div className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold text-admin-ink mb-4">Business Listings by Status</h2>
+          <SegmentedBar segments={segments} />
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        <div className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold text-admin-ink mb-4">Business Listings by Category</h2>
+          <HorizontalBarBreakdown items={categoryBreakdown} />
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <div className={`${cardClass} p-5`}>
+            <h2 className="text-sm font-semibold text-admin-ink mb-3">Top Viewed Listings</h2>
+            <div className="flex flex-col gap-2">
+              {topShops.map((shop) => (
+                <Link
+                  key={shop.id}
+                  href={`/admin/shops/${shop.id}/edit`}
+                  className="flex items-center justify-between text-sm hover:text-admin-accent"
+                >
+                  <span className="text-admin-ink-muted truncate">{shop.name}</span>
+                  <span className="font-medium tabular-nums text-admin-ink shrink-0 ml-2">
+                    {shop.views_count} views
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className={`${cardClass} p-5`}>
+            <h2 className="text-sm font-semibold text-admin-ink mb-3">Recent Enquiries</h2>
+            <div className="flex flex-col gap-3">
+              {recentEnquiries.map((enquiry) => (
+                <div key={enquiry.id} className="flex items-center justify-between gap-2 text-sm">
+                  <div className="min-w-0">
+                    <p className="text-admin-ink truncate">{enquiry.name}</p>
+                    <p className="text-admin-ink-subtle truncate">{enquiry.shop_name}</p>
+                  </div>
+                  <StatusBadge value={enquiry.status} kind="enquiry" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

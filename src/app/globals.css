@@ -3,6 +3,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  --admin-bg: #f9f9f7;
+  --admin-surface: #fcfcfb;
+  --admin-ink: #0b0b0b;
+  --admin-ink-muted: #52514e;
+  --admin-ink-subtle: #898781;
+  --admin-border: #e1e0d9;
+  --admin-accent: #2a78d6;
 }
 
 @theme inline {
@@ -10,12 +18,28 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-admin-bg: var(--admin-bg);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-ink: var(--admin-ink);
+  --color-admin-ink-muted: var(--admin-ink-muted);
+  --color-admin-ink-subtle: var(--admin-ink-subtle);
+  --color-admin-border: var(--admin-border);
+  --color-admin-accent: var(--admin-accent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+
+    --admin-bg: #0d0d0d;
+    --admin-surface: #1a1a19;
+    --admin-ink: #ffffff;
+    --admin-ink-muted: #c3c2b7;
+    --admin-ink-subtle: #898781;
+    --admin-border: #2c2c2a;
+    --admin-accent: #3987e5;
   }
 }
 
