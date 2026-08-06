@@ -113,6 +113,12 @@ export default async function DashboardPage() {
                   >
                     View Enquiries
                   </Link>
+                  <Link
+                    href={`/dashboard/shops/${shop.id}/reviews`}
+                    className="text-sm font-medium text-black hover:underline"
+                  >
+                    View Reviews
+                  </Link>
                 </div>
               </div>
             </div>

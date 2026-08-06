@@ -40,22 +40,26 @@ const menuGroups = [
     title: "Enquiries",
     links: [{ href: "/admin/enquiries", label: "Enquiries List" }],
   },
+  {
+    title: "Reviews",
+    links: [{ href: "/admin/reviews", label: "Reviews List" }],
+  },
 ];
 
 export default function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 shrink-0 min-h-screen bg-[#0b0b0b] text-[#c3c2b7] p-5 flex flex-col justify-between font-sans">
+    <aside className="w-64 shrink-0 min-h-screen bg-admin-surface border-r border-admin-border text-admin-ink-muted p-5 flex flex-col justify-between font-sans">
       <div>
         <div className="mb-8 px-2">
-          <p className="text-lg font-semibold tracking-tight text-white">Bihar Mart</p>
-          <p className="text-xs text-[#898781]">Admin Panel</p>
+          <p className="text-lg font-semibold tracking-tight text-admin-ink">Bihar Mart</p>
+          <p className="text-xs text-admin-ink-subtle">Admin Panel</p>
         </div>
         <nav className="flex flex-col gap-6">
           {menuGroups.map((group) => (
             <div key={group.title}>
-              <p className="px-2 text-xs font-semibold uppercase tracking-wider text-[#898781] mb-2">
+              <p className="px-2 text-xs font-semibold uppercase tracking-wider text-admin-ink-subtle mb-2">
                 {group.title}
               </p>
               <ul className="flex flex-col gap-1">
@@ -68,7 +72,7 @@ export default function AdminSidebar() {
                         className={`block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                           isActive
                             ? "bg-admin-accent text-white"
-                            : "text-[#c3c2b7] hover:bg-white/5 hover:text-white"
+                            : "text-admin-ink-muted hover:bg-admin-bg hover:text-admin-ink"
                         }`}
                       >
                         {link.label}
@@ -84,7 +88,7 @@ export default function AdminSidebar() {
       <form action="/api/admin/logout" method="POST">
         <button
           type="submit"
-          className="w-full rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-[#c3c2b7] hover:bg-white/5 hover:text-white transition-colors"
+          className="w-full rounded-lg border border-admin-border px-4 py-2 text-sm font-medium text-admin-ink-muted hover:bg-admin-bg hover:text-admin-ink transition-colors"
         >
           Log out
         </button>

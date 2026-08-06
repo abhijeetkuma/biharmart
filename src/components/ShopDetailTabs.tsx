@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { badgeClass, cardClass } from "@/lib/siteUi";
 import { splitServices, WEEKDAYS, type ShopHours } from "@/lib/weekdays";
@@ -29,10 +29,10 @@ function formatHourTime(value: string | null) {
   return value ? value.slice(0, 5) : null;
 }
 
-const TABS = ["Details", "Location", "Contact", "Hours"] as const;
+const TABS = ["Details", "Location", "Contact", "Hours", "Reviews"] as const;
 type Tab = (typeof TABS)[number];
 
-export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
+export default function ShopDetailTabs({ shop, reviews }: { shop: ShopDetailTabsData; reviews: ReactNode }) {
   const [active, setActive] = useState<Tab>("Details");
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -252,6 +252,10 @@ export default function ShopDetailTabs({ shop }: { shop: ShopDetailTabsData }) {
           ) : (
             <p className="text-sm text-black">Data not available</p>
           )}
+        </div>
+
+        <div role="tabpanel" id="panel-Reviews" aria-labelledby="tab-Reviews" hidden={active !== "Reviews"}>
+          {reviews}
         </div>
       </div>
     </div>

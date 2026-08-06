@@ -5,6 +5,7 @@ import { badgeClass, containerClass } from "@/lib/siteUi";
 import ShopViewTracker from "@/components/ShopViewTracker";
 import ShopDetailTabs from "@/components/ShopDetailTabs";
 import EnquiryModal from "@/components/EnquiryModal";
+import ReviewsSection from "@/components/ReviewsSection";
 import {
   stripHtml,
   CITY_JOIN_SQL,
@@ -177,6 +178,7 @@ export default async function ShopDetailPage({
           hours,
           brands,
         }}
+        reviews={<ReviewsSection shopId={shop.id} slug={shop.slug} />}
       />
 
       <div className="mt-8">

@@ -19,8 +19,14 @@ const ENQUIRY_LABELS: Record<string, { label: string; tone: Tone }> = {
   D: { label: "Rejected", tone: "critical" },
 };
 
-export default function StatusBadge({ value, kind }: { value: string; kind: "shop" | "enquiry" }) {
-  const map = kind === "enquiry" ? ENQUIRY_LABELS : SHOP_LABELS;
+const REVIEW_LABELS: Record<string, { label: string; tone: Tone }> = {
+  A: { label: "Approved", tone: "good" },
+  P: { label: "Pending", tone: "warning" },
+  D: { label: "Rejected", tone: "critical" },
+};
+
+export default function StatusBadge({ value, kind }: { value: string; kind: "shop" | "enquiry" | "review" }) {
+  const map = kind === "enquiry" ? ENQUIRY_LABELS : kind === "review" ? REVIEW_LABELS : SHOP_LABELS;
   const entry = map[value] ?? { label: "Inactive", tone: "neutral" as Tone };
   const tone = STATUS_TONE[entry.tone];
 

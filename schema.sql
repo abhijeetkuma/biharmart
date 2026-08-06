@@ -241,3 +241,14 @@ create table if not exists enquiries (
     status text not null default 'P' check (status in ('A', 'P', 'D')),
     created_at timestamptz not null default now()
 );
+
+create table if not exists reviews (
+    id serial primary key,
+    shop_id integer not null references shops(id) on delete cascade,
+    user_id integer not null references users(id) on delete cascade,
+    rating smallint not null check (rating between 1 and 5),
+    comment text,
+    status text not null default 'P' check (status in ('A', 'P', 'D')),
+    created_at timestamptz not null default now(),
+    unique (shop_id, user_id)
+);
