@@ -5,7 +5,7 @@ import connectionPool from "../../db";
 export const ADVERTISEMENT_POSITIONS = [
   { value: "homepage_top", label: "Homepage Top Banner" },
   { value: "homepage_sidebar", label: "Homepage Sidebar Banner" },
-  { value: "shops_listing", label: "Shops Listing Page Banner" },
+  { value: "listings_page", label: "Business Listings Page Banner" },
 ] as const;
 
 export type AdvertisementPosition = (typeof ADVERTISEMENT_POSITIONS)[number]["value"];

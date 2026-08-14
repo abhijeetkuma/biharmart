@@ -10,15 +10,15 @@ type Review = {
   comment: string | null;
   status: string;
   created_at: string;
-  shop_name: string;
+  listing_name: string;
   reviewer_name: string;
 };
 
 export default async function AdminReviewsPage() {
   const result = await connectionPool.query(`
-    select r.id, r.rating, r.comment, r.status, r.created_at, s.name as shop_name, u.name as reviewer_name
+    select r.id, r.rating, r.comment, r.status, r.created_at, s.name as listing_name, u.name as reviewer_name
     from reviews r
-    join shops s on s.id = r.shop_id
+    join listings s on s.id = r.listing_id
     join users u on u.id = r.user_id
     order by r.created_at desc
   `);
@@ -49,7 +49,7 @@ export default async function AdminReviewsPage() {
             {reviews.map((review) => (
               <AdminTableRow key={review.id}>
                 <AdminTableCell>
-                  <span className="font-medium text-admin-ink">{review.shop_name}</span>
+                  <span className="font-medium text-admin-ink">{review.listing_name}</span>
                 </AdminTableCell>
                 <AdminTableCell>
                   <span className="text-admin-ink-muted">{review.reviewer_name}</span>

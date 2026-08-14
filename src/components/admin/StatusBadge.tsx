@@ -7,7 +7,7 @@ const STATUS_TONE = {
 
 type Tone = keyof typeof STATUS_TONE;
 
-const SHOP_LABELS: Record<string, { label: string; tone: Tone }> = {
+const LISTING_LABELS: Record<string, { label: string; tone: Tone }> = {
   A: { label: "Active", tone: "good" },
   P: { label: "Pending Approval", tone: "warning" },
   D: { label: "Inactive", tone: "neutral" },
@@ -25,8 +25,8 @@ const REVIEW_LABELS: Record<string, { label: string; tone: Tone }> = {
   D: { label: "Rejected", tone: "critical" },
 };
 
-export default function StatusBadge({ value, kind }: { value: string; kind: "shop" | "enquiry" | "review" }) {
-  const map = kind === "enquiry" ? ENQUIRY_LABELS : kind === "review" ? REVIEW_LABELS : SHOP_LABELS;
+export default function StatusBadge({ value, kind }: { value: string; kind: "listing" | "enquiry" | "review" }) {
+  const map = kind === "enquiry" ? ENQUIRY_LABELS : kind === "review" ? REVIEW_LABELS : LISTING_LABELS;
   const entry = map[value] ?? { label: "Inactive", tone: "neutral" as Tone };
   const tone = STATUS_TONE[entry.tone];
 

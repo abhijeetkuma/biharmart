@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cardClass, containerClass } from "@/lib/siteUi";
-import ShopCard, { type ShopCardData } from "@/components/ShopCard";
-import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/shops";
+import ListingCard, { type ListingCardData } from "@/components/ListingCard";
+import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/listings";
 import connectionPool from "../../../../../db";
 
 async function getCategory(slug: string) {
@@ -30,7 +30,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function CategoryShopsPage({
+export default async function CategoryListingsPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -40,21 +40,21 @@ export default async function CategoryShopsPage({
   const category = await getCategory(slug);
   if (!category) notFound();
 
-  const shopsResult = await connectionPool.query(
+  const listingsResult = await connectionPool.query(
     `select s.id, s.slug, s.name, s.description, s.address, ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL}, s.phone,
       (select string_agg(c.name, ', ' order by c.name)
-       from shop_categories sc2 join categories c on c.id = sc2.category_id
-       where sc2.shop_id = s.id) as category_names,
-      (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
-     from shops s
+       from listing_categories sc2 join categories c on c.id = sc2.category_id
+       where sc2.listing_id = s.id) as category_names,
+      (select image_url from listing_images si where si.listing_id = s.id order by is_primary desc, id asc limit 1) as primary_image
+     from listings s
      ${CITY_JOIN_SQL}
      ${STATE_JOIN_SQL}
-     join shop_categories sc on sc.shop_id = s.id and sc.category_id = $1
+     join listing_categories sc on sc.listing_id = s.id and sc.category_id = $1
      where s.status = 'A'
      order by s.created_at desc`,
     [category.id]
   );
-  const shops: ShopCardData[] = shopsResult.rows;
+  const listings: ListingCardData[] = listingsResult.rows;
 
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
@@ -65,16 +65,16 @@ export default async function CategoryShopsPage({
       <div className="mt-4 mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">{category.name}</h1>
         <p className="text-sm text-gray-600 mt-1">
-          {shops.length} business listing{shops.length === 1 ? "" : "s"} in this category
+          {listings.length} business listing{listings.length === 1 ? "" : "s"} in this category
         </p>
       </div>
 
-      {shops.length === 0 ? (
+      {listings.length === 0 ? (
         <div className={`${cardClass} p-12 text-center text-gray-600`}>No business listings in this category yet.</div>
       ) : (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {shops.map((shop) => (
-            <ShopCard key={shop.id} shop={shop} />
+          {listings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} />
           ))}
         </div>
       )}

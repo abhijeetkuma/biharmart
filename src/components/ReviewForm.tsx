@@ -24,7 +24,7 @@ export default function ReviewForm({ slug }: { slug: string }) {
     formData.set("rating", String(rating));
 
     try {
-      const res = await fetch(`/api/shops/${encodeURIComponent(slug)}/reviews`, {
+      const res = await fetch(`/api/listings/${encodeURIComponent(slug)}/reviews`, {
         method: "POST",
         body: formData,
       });

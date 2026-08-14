@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { fieldOrNull } from "@/lib/shops";
+import { fieldOrNull } from "@/lib/listings";
 import { saveBannerImage } from "@/lib/markets";
 import connectionPool from "../../../../../../db";
 

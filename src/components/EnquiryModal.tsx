@@ -6,11 +6,11 @@ import { cardClass, inputClass, labelClass, primaryButtonClass } from "@/lib/sit
 
 export default function EnquiryModal({
   slug,
-  shopName,
+  listingName,
   buttonClassName,
 }: {
   slug: string;
-  shopName?: string;
+  listingName?: string;
   buttonClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -40,7 +40,7 @@ export default function EnquiryModal({
     const formData = new FormData(form);
 
     try {
-      const res = await fetch(`/api/shops/${encodeURIComponent(slug)}/enquiry`, {
+      const res = await fetch(`/api/listings/${encodeURIComponent(slug)}/enquiry`, {
         method: "POST",
         body: formData,
       });
@@ -95,7 +95,7 @@ export default function EnquiryModal({
               ) : (
                 <>
                   <h2 className="text-lg font-semibold text-black mb-4 pr-6">
-                    Send an Enquiry{shopName ? ` to ${shopName}` : ""}
+                    Send an Enquiry{listingName ? ` to ${listingName}` : ""}
                   </h2>
                   <form onSubmit={onSubmit} className="flex flex-col gap-4">
                     {error && (

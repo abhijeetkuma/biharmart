@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { badgeClass, cardClass, containerClass, inputClass, primaryButtonClass } from "@/lib/siteUi";
-import ShopCard, { type ShopCardData } from "@/components/ShopCard";
+import ListingCard, { type ListingCardData } from "@/components/ListingCard";
 import { logSearch } from "@/lib/search";
-import { CITY_JOIN_SQL, CITY_NAME_EXPR, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/shops";
+import { CITY_JOIN_SQL, CITY_NAME_EXPR, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/listings";
 import connectionPool from "../../../../db";
 
 type CategoryResult = { id: number; name: string; slug: string };
@@ -17,7 +17,7 @@ export default async function SearchPage({
   const { q } = await searchParams;
   const query = (q ?? "").trim();
 
-  let shops: ShopCardData[] = [];
+  let listings: ListingCardData[] = [];
   let categories: CategoryResult[] = [];
   let markets: MarketResult[] = [];
   let brands: BrandResult[] = [];
@@ -26,14 +26,14 @@ export default async function SearchPage({
     await logSearch(query);
 
     const like = `%${query}%`;
-    const [shopsResult, categoriesResult, marketsResult, brandsResult] = await Promise.all([
+    const [listingsResult, categoriesResult, marketsResult, brandsResult] = await Promise.all([
       connectionPool.query(
         `select s.id, s.slug, s.name, s.description, s.address, ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL}, s.phone,
           (select string_agg(c.name, ', ' order by c.name)
-           from shop_categories sc join categories c on c.id = sc.category_id
-           where sc.shop_id = s.id) as category_names,
-          (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
-         from shops s
+           from listing_categories sc join categories c on c.id = sc.category_id
+           where sc.listing_id = s.id) as category_names,
+          (select image_url from listing_images si where si.listing_id = s.id order by is_primary desc, id asc limit 1) as primary_image
+         from listings s
          ${CITY_JOIN_SQL}
          ${STATE_JOIN_SQL}
          where s.status = 'A' and (s.name ilike $1 or s.description ilike $1 or s.address ilike $1 or ${CITY_NAME_EXPR} ilike $1)
@@ -55,13 +55,13 @@ export default async function SearchPage({
       ),
     ]);
 
-    shops = shopsResult.rows;
+    listings = listingsResult.rows;
     categories = categoriesResult.rows;
     markets = marketsResult.rows;
     brands = brandsResult.rows;
   }
 
-  const totalResults = shops.length + categories.length + markets.length + brands.length;
+  const totalResults = listings.length + categories.length + markets.length + brands.length;
 
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
@@ -140,12 +140,12 @@ export default async function SearchPage({
         </div>
       )}
 
-      {shops.length > 0 && (
+      {listings.length > 0 && (
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">Business Listings</h2>
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {shops.map((shop) => (
-              <ShopCard key={shop.id} shop={shop} />
+            {listings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
             ))}
           </div>
         </div>

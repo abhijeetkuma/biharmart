@@ -62,7 +62,7 @@ export default async function MallsListPage() {
                   <span className="text-admin-ink-muted">{mall.mobile_number ?? "-"}</span>
                 </AdminTableCell>
                 <AdminTableCell>
-                  <StatusBadge value={mall.status} kind="shop" />
+                  <StatusBadge value={mall.status} kind="listing" />
                 </AdminTableCell>
                 <AdminTableCell align="right">
                   <Link

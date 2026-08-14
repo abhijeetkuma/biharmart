@@ -3,12 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { containerClass } from "@/lib/siteUi";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/shops", label: "Business Listings" },
+  { href: "/listings", label: "Business Listings" },
   { href: "/categories", label: "Categories" },
   { href: "/markets", label: "Markets" },
   { href: "/malls", label: "Malls & Complex" },
@@ -16,11 +16,23 @@ const navLinks = [
 ];
 
 function SearchForm({ className }: { className?: string }) {
+  const [value, setValue] = useState("");
+  const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   return (
     <form action="/search" method="GET" className={className}>
-      <div className="relative w-full">
+      <div
+        className={`relative w-full rounded-full border bg-gray-50 transition-all duration-200 ${
+          focused
+            ? "border-black bg-white shadow-md ring-2 ring-black/10 scale-[1.02]"
+            : "border-gray-300 hover:border-gray-400 hover:bg-white"
+        }`}
+      >
         <svg
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+          className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors duration-200 ${
+            focused ? "text-black" : "text-gray-400"
+          }`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -29,11 +41,32 @@ function SearchForm({ className }: { className?: string }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.35-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         <input
-          type="search"
+          ref={inputRef}
+          type="text"
           name="q"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          autoComplete="off"
           placeholder="Search business listings, categories, markets..."
-          className="w-full rounded-full border border-gray-300 bg-gray-50 py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-black"
+          className="w-full rounded-full bg-transparent py-2 pl-9 pr-8 text-sm focus:outline-none"
         />
+        {value && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setValue("");
+              inputRef.current?.focus();
+            }}
+            className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-200 hover:text-black"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
       </div>
     </form>
   );

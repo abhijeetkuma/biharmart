@@ -52,7 +52,7 @@ export default async function CategoriesListPage() {
                   <span className="font-medium text-admin-ink">{category.name}</span>
                 </AdminTableCell>
                 <AdminTableCell>
-                  <StatusBadge value={category.status} kind="shop" />
+                  <StatusBadge value={category.status} kind="listing" />
                 </AdminTableCell>
                 <AdminTableCell align="right">
                   <Link

@@ -6,14 +6,14 @@ type Category = {
   id: number;
   name: string;
   slug: string;
-  shop_count: number;
+  listing_count: number;
 };
 
 export default async function Categories() {
   const result = await connectionPool.query(`
-    select c.id, c.name, c.slug, count(distinct sc.shop_id)::int as shop_count
+    select c.id, c.name, c.slug, count(distinct sc.listing_id)::int as listing_count
     from categories c
-    left join shop_categories sc on sc.category_id = c.id
+    left join listing_categories sc on sc.category_id = c.id
     group by c.id, c.name, c.slug
     order by c.name
   `);
@@ -40,7 +40,7 @@ export default async function Categories() {
             >
               <p className="font-medium text-black">{category.name}</p>
               <p className="text-xs text-gray-500 mt-1">
-                {category.shop_count} listing{category.shop_count <= 1 ? "" : "s"}
+                {category.listing_count} listing{category.listing_count <= 1 ? "" : "s"}
               </p>
             </Link>
           ))}

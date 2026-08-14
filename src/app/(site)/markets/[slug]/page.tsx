@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cardClass, containerClass } from "@/lib/siteUi";
-import ShopCard, { type ShopCardData } from "@/components/ShopCard";
-import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/shops";
+import ListingCard, { type ListingCardData } from "@/components/ListingCard";
+import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/listings";
 import connectionPool from "../../../../../db";
 
-export default async function MarketShopsPage({
+export default async function MarketListingsPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -19,21 +19,21 @@ export default async function MarketShopsPage({
   const market = marketResult.rows[0];
   if (!market) notFound();
 
-  const shopsResult = await connectionPool.query(
+  const listingsResult = await connectionPool.query(
     `select s.id, s.slug, s.name, s.description, s.address, ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL}, s.phone,
       (select string_agg(c.name, ', ' order by c.name)
-       from shop_categories sc join categories c on c.id = sc.category_id
-       where sc.shop_id = s.id) as category_names,
-      (select image_url from shop_images si where si.shop_id = s.id order by is_primary desc, id asc limit 1) as primary_image
-     from shops s
+       from listing_categories sc join categories c on c.id = sc.category_id
+       where sc.listing_id = s.id) as category_names,
+      (select image_url from listing_images si where si.listing_id = s.id order by is_primary desc, id asc limit 1) as primary_image
+     from listings s
      ${CITY_JOIN_SQL}
      ${STATE_JOIN_SQL}
-     join shop_markets sm on sm.shop_id = s.id and sm.market_id = $1
+     join listing_markets sm on sm.listing_id = s.id and sm.market_id = $1
      where s.status = 'A'
      order by s.created_at desc`,
     [market.id]
   );
-  const shops: ShopCardData[] = shopsResult.rows;
+  const listings: ListingCardData[] = listingsResult.rows;
   const address = [market.address, market.city, market.state].filter(Boolean).join(", ");
 
   return (
@@ -50,7 +50,7 @@ export default async function MarketShopsPage({
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#FFAB00]">{market.name}</h1>
             {address && <p className="text-sm text-white/90 mt-1">{address}</p>}
             <p className="text-sm text-white/90 mt-1">
-              {shops.length} business listing{shops.length === 1 ? "" : "s"} in this market
+              {listings.length} business listing{listings.length === 1 ? "" : "s"} in this market
             </p>
           </div>
         </div>
@@ -59,17 +59,17 @@ export default async function MarketShopsPage({
           <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">{market.name}</h1>
           {address && <p className="text-sm text-gray-600 mt-1">{address}</p>}
           <p className="text-sm text-gray-600 mt-1">
-            {shops.length} business listing{shops.length === 1 ? "" : "s"} in this market
+            {listings.length} business listing{listings.length === 1 ? "" : "s"} in this market
           </p>
         </div>
       )}
 
-      {shops.length === 0 ? (
+      {listings.length === 0 ? (
         <div className={`${cardClass} p-12 text-center text-gray-600`}>No business listings in this market yet.</div>
       ) : (
         <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {shops.map((shop) => (
-            <ShopCard key={shop.id} shop={shop} />
+          {listings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} />
           ))}
         </div>
       )}

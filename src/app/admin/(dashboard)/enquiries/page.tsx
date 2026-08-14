@@ -13,14 +13,14 @@ type Enquiry = {
   comment: string | null;
   status: string;
   created_at: string;
-  shop_name: string;
+  listing_name: string;
 };
 
 export default async function AdminEnquiriesPage() {
   const result = await connectionPool.query(`
-    select e.id, e.name, e.email, e.mobile, e.city, e.comment, e.status, e.created_at, s.name as shop_name
+    select e.id, e.name, e.email, e.mobile, e.city, e.comment, e.status, e.created_at, s.name as listing_name
     from enquiries e
-    join shops s on s.id = e.shop_id
+    join listings s on s.id = e.listing_id
     order by e.created_at desc
   `);
   const enquiries: Enquiry[] = result.rows;
@@ -52,7 +52,7 @@ export default async function AdminEnquiriesPage() {
             {enquiries.map((enquiry) => (
               <AdminTableRow key={enquiry.id}>
                 <AdminTableCell>
-                  <span className="font-medium text-admin-ink">{enquiry.shop_name}</span>
+                  <span className="font-medium text-admin-ink">{enquiry.listing_name}</span>
                 </AdminTableCell>
                 <AdminTableCell>
                   <span className="text-admin-ink-muted">{enquiry.name}</span>

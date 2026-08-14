@@ -8,7 +8,7 @@ export const WEEKDAYS = [
   { value: 7, label: "Sunday" },
 ] as const;
 
-export type ShopHours = {
+export type ListingHours = {
   day_of_week: number;
   is_closed: boolean;
   opens_at: string | null;

@@ -11,8 +11,8 @@ const menuGroups = [
   {
     title: "Business Listings",
     links: [
-      { href: "/admin/shops", label: "Business Listings List" },
-      { href: "/admin/shops/new", label: "Add New Business Listing" },
+      { href: "/admin/listings", label: "Business Listings List" },
+      { href: "/admin/listings/new", label: "Add New Business Listing" },
     ],
   },
   {

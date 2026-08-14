@@ -13,7 +13,7 @@ type Review = {
   reviewer_name: string;
 };
 
-export default async function ReviewsSection({ shopId, slug }: { shopId: number; slug: string }) {
+export default async function ReviewsSection({ listingId, slug }: { listingId: number; slug: string }) {
   const session = await getUserSession();
 
   const [reviewsResult, ownReviewResult] = await Promise.all([
@@ -21,13 +21,13 @@ export default async function ReviewsSection({ shopId, slug }: { shopId: number;
       `select r.id, r.rating, r.comment, r.created_at, u.name as reviewer_name
        from reviews r
        join users u on u.id = r.user_id
-       where r.shop_id = $1 and r.status = 'A'
+       where r.listing_id = $1 and r.status = 'A'
        order by r.created_at desc`,
-      [shopId]
+      [listingId]
     ),
     session
-      ? connectionPool.query("select status from reviews where shop_id = $1 and user_id = $2", [
-          shopId,
+      ? connectionPool.query("select status from reviews where listing_id = $1 and user_id = $2", [
+          listingId,
           session.userId,
         ])
       : Promise.resolve(null),

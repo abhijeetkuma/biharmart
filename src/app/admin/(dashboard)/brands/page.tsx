@@ -9,12 +9,13 @@ type Brand = {
   id: number;
   name: string;
   slug: string;
+  image: string | null;
   status: string;
 };
 
 export default async function BrandsListPage() {
   const result = await connectionPool.query(
-    "select id, name, slug, status from brands order by created_at desc"
+    "select id, name, slug, image, status from brands order by created_at desc"
   );
   const brands: Brand[] = result.rows;
 
@@ -37,6 +38,7 @@ export default async function BrandsListPage() {
       ) : (
         <AdminTable>
           <AdminTableHead>
+            <AdminTableCell header>Logo</AdminTableCell>
             <AdminTableCell header>Name</AdminTableCell>
             <AdminTableCell header>Slug</AdminTableCell>
             <AdminTableCell header>Status</AdminTableCell>
@@ -46,13 +48,25 @@ export default async function BrandsListPage() {
             {brands.map((brand) => (
               <AdminTableRow key={brand.id}>
                 <AdminTableCell>
+                  {brand.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={brand.image}
+                      alt={brand.name}
+                      className="h-10 w-10 object-cover rounded-md border border-admin-border"
+                    />
+                  ) : (
+                    <span className="text-admin-ink-subtle">-</span>
+                  )}
+                </AdminTableCell>
+                <AdminTableCell>
                   <span className="font-medium text-admin-ink">{brand.name}</span>
                 </AdminTableCell>
                 <AdminTableCell>
                   <span className="text-admin-ink-muted">{brand.slug}</span>
                 </AdminTableCell>
                 <AdminTableCell>
-                  <StatusBadge value={brand.status} kind="shop" />
+                  <StatusBadge value={brand.status} kind="listing" />
                 </AdminTableCell>
                 <AdminTableCell align="right">
                   <Link
