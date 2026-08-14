@@ -276,8 +276,8 @@ create table if not exists advertisements (
     display_position text not null check (display_position in ('homepage_top', 'homepage_sidebar', 'shops_listing')),
     start_date date not null,
     end_date date not null,
-    contact_name text not null,
-    contact_email text not null,
+    contact_name text,
+    contact_email text,
     contact_phone text,
     status text not null default 'P' check (status in ('A', 'P', 'D')),
     created_at timestamptz not null default now(),
@@ -285,3 +285,7 @@ create table if not exists advertisements (
 );
 
 alter table advertisements add column if not exists link_url text;
+-- Contact fields are only meaningful for public "Advertise With Us" submissions;
+-- admin-created ads have no submitter, so these can't stay NOT NULL.
+alter table advertisements alter column contact_name drop not null;
+alter table advertisements alter column contact_email drop not null;

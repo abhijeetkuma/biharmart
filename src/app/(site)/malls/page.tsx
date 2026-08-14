@@ -23,7 +23,7 @@ export default async function Malls() {
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-black">Malls & Complex</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">Malls & Complex</h1>
         <p className="text-sm text-gray-600 mt-1">
           {malls.length} mall{malls.length === 1 ? "" : "s"} listed
         </p>

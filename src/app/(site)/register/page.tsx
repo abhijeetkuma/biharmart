@@ -15,7 +15,7 @@ export default async function RegisterPage({
   return (
     <div className={`${containerClass} py-14 sm:py-20 flex justify-center`}>
       <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-black mb-6 text-center">Create an account</h1>
+        <h1 className="text-2xl font-bold text-[#FFAB00] mb-6 text-center">Create an account</h1>
         <form
           action="/api/auth/register"
           method="POST"

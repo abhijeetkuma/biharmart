@@ -47,7 +47,7 @@ export default async function MallShopsPage({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={mall.banner_image} alt={mall.name} className="h-full w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 sm:p-6">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{mall.name}</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#FFAB00]">{mall.name}</h1>
             {address && <p className="text-sm text-white/90 mt-1">{address}</p>}
             <p className="text-sm text-white/90 mt-1">
               {shops.length} business listing{shops.length === 1 ? "" : "s"} in this mall
@@ -56,7 +56,7 @@ export default async function MallShopsPage({
         </div>
       ) : (
         <div className="mt-4 mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-black">{mall.name}</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">{mall.name}</h1>
           {address && <p className="text-sm text-gray-600 mt-1">{address}</p>}
           <p className="text-sm text-gray-600 mt-1">
             {shops.length} business listing{shops.length === 1 ? "" : "s"} in this mall

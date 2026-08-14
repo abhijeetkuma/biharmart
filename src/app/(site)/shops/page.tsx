@@ -40,7 +40,7 @@ export default async function Shops({
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-black">Business Listings</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">Business Listings</h1>
         <p className="text-sm text-gray-600 mt-1">
           {totalCount} business listing{totalCount === 1 ? "" : "s"}
         </p>

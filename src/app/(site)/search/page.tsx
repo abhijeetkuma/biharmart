@@ -66,7 +66,7 @@ export default async function SearchPage({
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-black">Search</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">Search</h1>
         <form action="/search" method="GET" className="mt-4 flex gap-2 max-w-xl">
           <input
             type="search"

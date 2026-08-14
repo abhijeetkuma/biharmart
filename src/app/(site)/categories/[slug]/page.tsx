@@ -63,7 +63,7 @@ export default async function CategoryShopsPage({
       </Link>
 
       <div className="mt-4 mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-black">{category.name}</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">{category.name}</h1>
         <p className="text-sm text-gray-600 mt-1">
           {shops.length} business listing{shops.length === 1 ? "" : "s"} in this category
         </p>

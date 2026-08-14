@@ -11,7 +11,7 @@ export default async function AdvertiseWithUsPage({
   return (
     <div className={`${containerClass} py-14 sm:py-20 flex justify-center`}>
       <div className="w-full max-w-xl">
-        <h1 className="text-3xl font-bold tracking-tight text-black text-center mb-2">Advertise With Us</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00] text-center mb-2">Advertise With Us</h1>
         <p className="text-sm text-gray-600 text-center mb-8">
           Submit your banner ad for review. Once approved by our team, it will go live on the site for your
           chosen dates.

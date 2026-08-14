@@ -22,7 +22,7 @@ export default async function Categories() {
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-black">Categories</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">Categories</h1>
         <p className="text-sm text-gray-600 mt-1">
           {categories.length} categor{categories.length === 1 ? "y" : "ies"}
         </p>

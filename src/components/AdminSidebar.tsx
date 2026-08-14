@@ -57,7 +57,10 @@ const menuGroups = [
   },
   {
     title: "Advertisements",
-    links: [{ href: "/admin/advertisements", label: "Advertisements List" }],
+    links: [
+      { href: "/admin/advertisements", label: "Advertisements List" },
+      { href: "/admin/advertisements/new", label: "Add New Advertisement" },
+    ],
   },
 ];
 

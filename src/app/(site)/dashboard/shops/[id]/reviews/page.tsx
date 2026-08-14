@@ -49,7 +49,7 @@ export default async function ShopReviewsPage({ params }: { params: Promise<{ id
         <Link href="/dashboard" className="text-sm text-black hover:underline">
           &larr; Back to My Business Listings
         </Link>
-        <h1 className="text-2xl font-bold text-black mt-2 mb-1">Reviews for {shop.name}</h1>
+        <h1 className="text-2xl font-bold text-[#FFAB00] mt-2 mb-1">Reviews for {shop.name}</h1>
         <p className="text-sm text-gray-600 mb-6">
           {reviews.length} review{reviews.length === 1 ? "" : "s"}. Approve or reject reviews below.
         </p>

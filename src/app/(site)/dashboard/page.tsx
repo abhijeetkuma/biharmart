@@ -61,7 +61,7 @@ export default async function DashboardPage() {
     <div className={`${containerClass} py-10 sm:py-14`}>
       <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-black">My Business Listings</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">My Business Listings</h1>
           <p className="text-sm text-gray-600 mt-1">
             {user ? `Welcome back, ${user.name}. ` : ""}
             {shops.length} business listing{shops.length === 1 ? "" : "s"}

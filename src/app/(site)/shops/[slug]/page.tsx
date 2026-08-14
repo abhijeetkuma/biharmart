@@ -114,7 +114,7 @@ export default async function ShopDetailPage({
       </Link>
 
       <div className="mt-4 flex items-start justify-between gap-4 flex-wrap">
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-black">{shop.name}</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#FFAB00]">{shop.name}</h1>
         {categories.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {categories.map((category) => (

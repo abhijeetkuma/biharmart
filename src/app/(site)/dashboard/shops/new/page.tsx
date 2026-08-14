@@ -56,7 +56,7 @@ export default async function NewDashboardShopPage({
         <Link href="/dashboard" className="text-sm text-black hover:underline">
           &larr; Back to My Business Listings
         </Link>
-        <h1 className="text-2xl font-bold text-black mt-2 mb-2">Add New Business Listing</h1>
+        <h1 className="text-2xl font-bold text-[#FFAB00] mt-2 mb-2">Add New Business Listing</h1>
         <p className="text-sm text-gray-600 mb-6">
           Your business listing will be reviewed by an admin before it appears publicly.
         </p>

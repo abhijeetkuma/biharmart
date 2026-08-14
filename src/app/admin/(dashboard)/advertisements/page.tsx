@@ -1,4 +1,5 @@
-import { pageHeadingClass, pageSubClass } from "@/lib/adminUi";
+import Link from "next/link";
+import { primaryButtonClass, pageHeadingClass, pageSubClass } from "@/lib/adminUi";
 import connectionPool from "@/lib/db";
 import { ADVERTISEMENT_POSITIONS } from "@/lib/advertisements";
 import StatusBadge from "@/components/admin/StatusBadge";
@@ -13,8 +14,8 @@ type Advertisement = {
   display_position: string;
   start_date: string;
   end_date: string;
-  contact_name: string;
-  contact_email: string;
+  contact_name: string | null;
+  contact_email: string | null;
   contact_phone: string | null;
   status: string;
 };
@@ -37,15 +38,23 @@ export default async function AdminAdvertisementsPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className={pageHeadingClass}>Advertisements</h1>
-        <p className={pageSubClass}>
-          {advertisements.length} ad{advertisements.length === 1 ? "" : "s"} total
-        </p>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className={pageHeadingClass}>Advertisements</h1>
+          <p className={pageSubClass}>
+            {advertisements.length} ad{advertisements.length === 1 ? "" : "s"} total
+          </p>
+        </div>
+        <Link href="/admin/advertisements/new" className={primaryButtonClass}>
+          + Add New Advertisement
+        </Link>
       </div>
 
       {advertisements.length === 0 ? (
-        <EmptyState message="No advertisement requests submitted yet." />
+        <EmptyState
+          message="No advertisements yet."
+          action={{ href: "/admin/advertisements/new", label: "+ Add New Advertisement" }}
+        />
       ) : (
         <AdminTable>
           <AdminTableHead>
@@ -94,10 +103,16 @@ export default async function AdminAdvertisementsPage() {
                   </span>
                 </AdminTableCell>
                 <AdminTableCell>
-                  <span className="text-admin-ink-muted block">{ad.contact_name}</span>
-                  <span className="text-admin-ink-subtle text-xs block">{ad.contact_email}</span>
-                  {ad.contact_phone && (
-                    <span className="text-admin-ink-subtle text-xs block">{ad.contact_phone}</span>
+                  {ad.contact_name || ad.contact_email ? (
+                    <>
+                      <span className="text-admin-ink-muted block">{ad.contact_name}</span>
+                      <span className="text-admin-ink-subtle text-xs block">{ad.contact_email}</span>
+                      {ad.contact_phone && (
+                        <span className="text-admin-ink-subtle text-xs block">{ad.contact_phone}</span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-admin-ink-subtle text-xs">Created by admin</span>
                   )}
                 </AdminTableCell>
                 <AdminTableCell>
@@ -105,6 +120,12 @@ export default async function AdminAdvertisementsPage() {
                 </AdminTableCell>
                 <AdminTableCell align="right">
                   <div className="flex justify-end gap-3">
+                    <Link
+                      href={`/admin/advertisements/${ad.id}/edit`}
+                      className="font-medium text-admin-accent hover:underline"
+                    >
+                      Edit
+                    </Link>
                     {ad.status !== "A" && (
                       <form action={`/api/admin/advertisements/${ad.id}`} method="POST">
                         <input type="hidden" name="status" value="A" />
