@@ -45,13 +45,14 @@ export function stripHtml(html: string | null): string | null {
 export type ShopsFilters = {
   category?: string;
   market?: string;
+  mall?: string;
   pincode?: string;
   area?: string;
   landmark?: string;
 };
 
 function buildShopConditions(filters: ShopsFilters) {
-  const { category, market, pincode, area, landmark } = filters;
+  const { category, market, mall, pincode, area, landmark } = filters;
 
   const conditions: string[] = ["s.status = 'A'"];
   const params: (string | number)[] = [];
@@ -69,6 +70,14 @@ function buildShopConditions(filters: ShopsFilters) {
     params.push(marketId);
     conditions.push(
       `exists (select 1 from shop_markets sm where sm.shop_id = s.id and sm.market_id = $${params.length})`
+    );
+  }
+
+  const mallId = mall ? Number(mall) : null;
+  if (mallId) {
+    params.push(mallId);
+    conditions.push(
+      `exists (select 1 from shop_malls sml where sml.shop_id = s.id and sml.mall_id = $${params.length})`
     );
   }
 
@@ -223,6 +232,14 @@ export function parseShopMarketIds(formData: FormData): number[] {
 
 export async function saveShopMarkets(shopId: number, marketIds: number[]) {
   await saveShopJoinIds("shop_markets", "market_id", shopId, marketIds);
+}
+
+export function parseShopMallIds(formData: FormData): number[] {
+  return parseIdList(formData, "mall_ids");
+}
+
+export async function saveShopMalls(shopId: number, mallIds: number[]) {
+  await saveShopJoinIds("shop_malls", "mall_id", shopId, mallIds);
 }
 
 export async function saveShopImages(shopId: number, formData: FormData, shopName: string) {

@@ -6,11 +6,13 @@ import {
   parseShopBrandIds,
   parseShopCategoryIds,
   parseShopHours,
+  parseShopMallIds,
   parseShopMarketIds,
   saveShopBrands,
   saveShopCategories,
   saveShopHours,
   saveShopImages,
+  saveShopMalls,
   saveShopMarkets,
   sanitizeDescriptionHtml,
   stripHtml,
@@ -87,6 +89,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   await saveShopBrands(Number(id), parseShopBrandIds(formData));
   await saveShopCategories(Number(id), parseShopCategoryIds(formData));
   await saveShopMarkets(Number(id), parseShopMarketIds(formData));
+  await saveShopMalls(Number(id), parseShopMallIds(formData));
 
   return NextResponse.redirect(new URL("/admin/shops", request.url), 303);
 }

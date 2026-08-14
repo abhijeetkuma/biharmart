@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { containerClass } from "@/lib/siteUi";
@@ -10,6 +11,7 @@ const navLinks = [
   { href: "/shops", label: "Business Listings" },
   { href: "/categories", label: "Categories" },
   { href: "/markets", label: "Markets" },
+  { href: "/malls", label: "Malls & Complex" },
   { href: "/company", label: "Company" },
 ];
 
@@ -38,6 +40,7 @@ function SearchForm({ className }: { className?: string }) {
 }
 
 function AccountLinks({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
+  const pathname = usePathname();
   const [account, setAccount] = useState<{ loggedIn: boolean; name?: string } | null>(null);
 
   useEffect(() => {
@@ -50,12 +53,15 @@ function AccountLinks({ onNavigate, className }: { onNavigate?: () => void; clas
   if (!account) return null;
 
   if (account.loggedIn) {
+    const isDashboardActive = pathname === "/dashboard" || pathname?.startsWith("/dashboard/");
     return (
       <div className={className}>
         <Link
           href="/dashboard"
           onClick={onNavigate}
-          className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-black"
+          className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+            isDashboardActive ? "bg-black text-white" : "text-gray-600 hover:text-black"
+          }`}
         >
           My Business Listings
         </Link>
@@ -98,8 +104,8 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200">
       <div className={`${containerClass} flex items-center gap-4 h-16`}>
-        <Link href="/" className="text-xl font-bold tracking-tight text-black shrink-0" onClick={() => setOpen(false)}>
-          Bihar Mart
+        <Link href="/" className="flex items-center gap-2 shrink-0" onClick={() => setOpen(false)}>
+          <Image src="/logo.png" alt="Bihar Mart" width={140} height={58} className="h-8 w-auto" priority />
         </Link>
 
         <SearchForm className="hidden md:block flex-1 max-w-md" />

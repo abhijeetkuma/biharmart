@@ -16,6 +16,11 @@ type Market = {
   name: string;
 };
 
+type Mall = {
+  id: number;
+  name: string;
+};
+
 type Brand = {
   id: number;
   name: string;
@@ -40,6 +45,7 @@ export type ShopFormValues = {
   hours?: ShopHours[];
   category_ids?: number[];
   market_ids?: number[];
+  mall_ids?: number[];
   brand_ids?: number[];
   meta_title?: string;
   meta_description?: string;
@@ -55,6 +61,7 @@ const STEPS = ["Basic Info", "Location & Contact", "Hours", "Images", "SEO"] as 
 export default function ShopFormWizard({
   categories,
   markets,
+  malls,
   brands,
   states,
   cities,
@@ -65,6 +72,7 @@ export default function ShopFormWizard({
 }: {
   categories: Category[];
   markets: Market[];
+  malls: Mall[];
   brands: Brand[];
   states: StateOption[];
   cities: CityOption[];
@@ -216,6 +224,25 @@ export default function ShopFormWizard({
               ))}
             </select>
             <span className="text-xs font-normal text-gray-500">Hold Ctrl/Cmd to select multiple markets.</span>
+          </label>
+
+          <label className={labelClass}>
+            Malls / Complex
+            <select
+              name="mall_ids"
+              multiple
+              size={Math.min(6, Math.max(3, malls.length))}
+              defaultValue={(values.mall_ids ?? []).map(String)}
+              className={inputClass}
+            >
+              <option value="">Select Malls / Complex</option>
+              {malls.map((mall) => (
+                <option key={mall.id} value={mall.id}>
+                  {mall.name}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs font-normal text-gray-500">Hold Ctrl/Cmd to select multiple malls.</span>
           </label>
 
           <label className={labelClass}>

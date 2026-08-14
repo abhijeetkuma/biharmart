@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
     {
       category: searchParams.get("category") || undefined,
       market: searchParams.get("market") || undefined,
+      mall: searchParams.get("mall") || undefined,
       pincode: searchParams.get("pincode") || undefined,
       area: searchParams.get("area") || undefined,
       landmark: searchParams.get("landmark") || undefined,

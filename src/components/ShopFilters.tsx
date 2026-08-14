@@ -6,10 +6,12 @@ import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from 
 
 type Category = { id: number; name: string };
 type Market = { id: number; name: string };
+type Mall = { id: number; name: string };
 
 type FilterValues = {
   category?: string;
   market?: string;
+  mall?: string;
   pincode?: string;
   area?: string;
   landmark?: string;
@@ -18,11 +20,13 @@ type FilterValues = {
 export default function ShopFilters({
   categories,
   markets,
+  malls,
   values,
   hasFilters,
 }: {
   categories: Category[];
   markets: Market[];
+  malls: Mall[];
   values: FilterValues;
   hasFilters: boolean;
 }) {
@@ -61,7 +65,7 @@ export default function ShopFilters({
       <form
         action="/shops"
         method="GET"
-        className={`${cardClass} ${open ? "grid" : "hidden"} mt-3 grid-cols-1 items-end gap-4 p-5 sm:grid-cols-2 lg:mt-0 lg:grid lg:grid-cols-5`}
+        className={`${cardClass} ${open ? "grid" : "hidden"} mt-3 grid-cols-1 items-end gap-4 p-5 sm:grid-cols-2 lg:mt-0 lg:grid lg:grid-cols-6`}
       >
         <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-700">
           Category
@@ -88,6 +92,18 @@ export default function ShopFilters({
         </label>
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-700">
+          Mall / Complex
+          <select name="mall" defaultValue={values.mall ?? ""} className={inputClass}>
+            <option value="">All Malls</option>
+            {malls.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-700">
           Pincode
           <input name="pincode" defaultValue={values.pincode} placeholder="800001" className={inputClass} />
         </label>
@@ -102,7 +118,7 @@ export default function ShopFilters({
           <input name="landmark" defaultValue={values.landmark} placeholder="City Mall" className={inputClass} />
         </label>
 
-        <div className="flex gap-2 sm:col-span-2 lg:col-span-5">
+        <div className="flex gap-2 sm:col-span-2 lg:col-span-6">
           <button type="submit" className={`${primaryButtonClass} flex-1 sm:flex-none`}>
             Apply Filters
           </button>

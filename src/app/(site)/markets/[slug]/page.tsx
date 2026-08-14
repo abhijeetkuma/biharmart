@@ -12,7 +12,10 @@ export default async function MarketShopsPage({
 }) {
   const { slug } = await params;
 
-  const marketResult = await connectionPool.query("select id, name from markets where slug = $1", [slug]);
+  const marketResult = await connectionPool.query(
+    "select id, name, banner_image, address, city, state from markets where slug = $1",
+    [slug]
+  );
   const market = marketResult.rows[0];
   if (!market) notFound();
 
@@ -31,6 +34,7 @@ export default async function MarketShopsPage({
     [market.id]
   );
   const shops: ShopCardData[] = shopsResult.rows;
+  const address = [market.address, market.city, market.state].filter(Boolean).join(", ");
 
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
@@ -38,12 +42,27 @@ export default async function MarketShopsPage({
         &larr; Back to Markets
       </Link>
 
-      <div className="mt-4 mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-black">{market.name}</h1>
-        <p className="text-sm text-gray-600 mt-1">
-          {shops.length} business listing{shops.length === 1 ? "" : "s"} in this market
-        </p>
-      </div>
+      {market.banner_image ? (
+        <div className="relative mt-4 mb-8 h-48 sm:h-64 md:h-80 w-full overflow-hidden rounded-xl border border-gray-200">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={market.banner_image} alt={market.name} className="h-full w-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 sm:p-6">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{market.name}</h1>
+            {address && <p className="text-sm text-white/90 mt-1">{address}</p>}
+            <p className="text-sm text-white/90 mt-1">
+              {shops.length} business listing{shops.length === 1 ? "" : "s"} in this market
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-4 mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-black">{market.name}</h1>
+          {address && <p className="text-sm text-gray-600 mt-1">{address}</p>}
+          <p className="text-sm text-gray-600 mt-1">
+            {shops.length} business listing{shops.length === 1 ? "" : "s"} in this market
+          </p>
+        </div>
+      )}
 
       {shops.length === 0 ? (
         <div className={`${cardClass} p-12 text-center text-gray-600`}>No business listings in this market yet.</div>

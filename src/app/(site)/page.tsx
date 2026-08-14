@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HeroSlider, { type HeroSlide } from "@/components/HeroSlider";
+import AdvertisementBanner from "@/components/AdvertisementBanner";
 import ShopCard, { type ShopCardData } from "@/components/ShopCard";
 import { badgeClass, cardClass, containerClass, primaryButtonClass, secondaryButtonClass } from "@/lib/siteUi";
 import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/shops";
@@ -116,6 +117,8 @@ export default async function Home() {
     <div>
       <HeroSlider slides={slides} />
 
+      <AdvertisementBanner position="homepage_top" />
+
       <div className={`${containerClass} py-6 sm:py-8`}>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
@@ -166,6 +169,8 @@ export default async function Home() {
           </div>
         )}
       </div>
+
+      <AdvertisementBanner position="homepage_sidebar" />
 
       {shops.length > 0 && (
         <div className={`${containerClass} py-6 sm:py-10`}>

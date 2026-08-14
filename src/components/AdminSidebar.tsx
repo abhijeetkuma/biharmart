@@ -30,6 +30,13 @@ const menuGroups = [
     ],
   },
   {
+    title: "Malls / Complex",
+    links: [
+      { href: "/admin/malls", label: "Malls List" },
+      { href: "/admin/malls/new", label: "Add New Mall" },
+    ],
+  },
+  {
     title: "Brands",
     links: [
       { href: "/admin/brands", label: "Brands List" },
@@ -43,6 +50,14 @@ const menuGroups = [
   {
     title: "Reviews",
     links: [{ href: "/admin/reviews", label: "Reviews List" }],
+  },
+  {
+    title: "Search Logs",
+    links: [{ href: "/admin/search-logs", label: "Search Logs List" }],
+  },
+  {
+    title: "Advertisements",
+    links: [{ href: "/admin/advertisements", label: "Advertisements List" }],
   },
 ];
 

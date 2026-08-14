@@ -17,6 +17,11 @@ type Market = {
   name: string;
 };
 
+type Mall = {
+  id: number;
+  name: string;
+};
+
 type Brand = {
   id: number;
   name: string;
@@ -39,12 +44,14 @@ export default async function EditDashboardShopPage({
     shopResult,
     categoriesResult,
     marketsResult,
+    mallsResult,
     brandsResult,
     imagesResult,
     hoursResult,
     shopBrandsResult,
     shopCategoriesResult,
     shopMarketsResult,
+    shopMallsResult,
     statesResult,
     citiesResult,
   ] = await Promise.all([
@@ -54,6 +61,7 @@ export default async function EditDashboardShopPage({
     ),
     connectionPool.query("select id, name from categories order by name"),
     connectionPool.query("select id, name from markets order by name"),
+    connectionPool.query("select id, name from malls order by name"),
     connectionPool.query("select id, name from brands order by name"),
     connectionPool.query(
       "select id, image_url, is_primary from shop_images where shop_id = $1 order by is_primary desc, id asc",
@@ -66,6 +74,7 @@ export default async function EditDashboardShopPage({
     connectionPool.query("select brand_id from shop_brands where shop_id = $1", [id]),
     connectionPool.query("select category_id from shop_categories where shop_id = $1", [id]),
     connectionPool.query("select market_id from shop_markets where shop_id = $1", [id]),
+    connectionPool.query("select mall_id from shop_malls where shop_id = $1", [id]),
     connectionPool.query("select sid, statename from states where status = 'A' order by statename"),
     connectionPool.query("select cid, cityname, stateid from citys where status = 'A' order by cityname"),
   ]);
@@ -75,12 +84,14 @@ export default async function EditDashboardShopPage({
 
   const categories: Category[] = categoriesResult.rows;
   const markets: Market[] = marketsResult.rows;
+  const malls: Mall[] = mallsResult.rows;
   const brands: Brand[] = brandsResult.rows;
   const images: { id: number; image_url: string; is_primary: boolean }[] = imagesResult.rows;
   const hours: ShopHours[] = hoursResult.rows;
   const brandIds: number[] = shopBrandsResult.rows.map((row: { brand_id: number }) => row.brand_id);
   const categoryIds: number[] = shopCategoriesResult.rows.map((row: { category_id: number }) => row.category_id);
   const marketIds: number[] = shopMarketsResult.rows.map((row: { market_id: number }) => row.market_id);
+  const mallIds: number[] = shopMallsResult.rows.map((row: { mall_id: number }) => row.mall_id);
   const states: StateOption[] = statesResult.rows;
   const cities: CityOption[] = citiesResult.rows;
 
@@ -112,6 +123,7 @@ export default async function EditDashboardShopPage({
         <ShopFormWizard
           categories={categories}
           markets={markets}
+          malls={malls}
           brands={brands}
           states={states}
           cities={cities}
@@ -137,6 +149,7 @@ export default async function EditDashboardShopPage({
             hours,
             category_ids: categoryIds,
             market_ids: marketIds,
+            mall_ids: mallIds,
             brand_ids: brandIds,
             meta_title: shop.meta_title,
             meta_description: shop.meta_description,

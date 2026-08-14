@@ -165,6 +165,8 @@ create table if not exists search_logs (
     created_at timestamptz not null default now()
 );
 
+alter table search_logs add column if not exists location text;
+
 create table if not exists shop_categories (
     shop_id integer not null references shops(id) on delete cascade,
     category_id integer not null references categories(id) on delete cascade,
@@ -175,6 +177,43 @@ create table if not exists shop_markets (
     shop_id integer not null references shops(id) on delete cascade,
     market_id integer not null references markets(id) on delete cascade,
     primary key (shop_id, market_id)
+);
+
+-- The old `malls` table (mid/mallName/... camelCase columns) predates this
+-- feature and is unused by the app. Rename it aside instead of dropping it,
+-- so any manually-added rows aren't lost, then create the real table below.
+-- Guarded so re-running this script (schema.sql runs idempotently on every
+-- deploy) doesn't try to rename the new `malls` table on top of itself.
+do $$
+begin
+  if to_regclass('public.malls') is not null and to_regclass('public.malls_legacy') is null then
+    alter table malls rename to malls_legacy;
+  end if;
+end $$;
+
+create table if not exists malls (
+    id serial primary key,
+    name text not null,
+    slug text unique not null,
+    about_us text,
+    address text,
+    city text,
+    state text default 'Bihar',
+    pincode text,
+    mobile_number text,
+    banner_image text,
+    meta_title text,
+    meta_description text,
+    meta_keywords text,
+    status text not null default 'A' check (status in ('A', 'D')),
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists shop_malls (
+    shop_id integer not null references shops(id) on delete cascade,
+    mall_id integer not null references malls(id) on delete cascade,
+    primary key (shop_id, mall_id)
 );
 
 insert into shop_categories (shop_id, category_id)
@@ -196,30 +235,6 @@ create table if not exists citys (
     cityName text not null,
     stateId integer,
     status text not null default 'A' check (status in ('A', 'D'))
-);
-
-create table if not exists malls (
-    mid serial primary key,
-    mallName text not null,
-    slug text unique not null,
-    mallBrief text,
-    state text default 'Bihar',
-    city text,
-    location text,
-    malladdress text,
-    mallPincode text,
-    mall_logo_Status text,
-    mallPhone text,
-    mallUrl text,
-    mall_logo_Org text,
-    mall_logo_home_Page text,
-    orderNo integer not null default 0,
-    status text not null default 'A' check (status in ('A', 'D')),
-    addedDate timestamptz not null default now(),
-    modifiedDate timestamptz not null default now(),
-    views integer not null default 0,
-    user_id integer references users(id) on delete set null,
-    admin_status text not null default 'P' check (admin_status in ('A', 'D', 'P'))
 );
 
 alter table shops add column if not exists area text;
@@ -252,3 +267,21 @@ create table if not exists reviews (
     created_at timestamptz not null default now(),
     unique (shop_id, user_id)
 );
+
+create table if not exists advertisements (
+    id serial primary key,
+    title text not null,
+    banner_image text,
+    link_url text,
+    display_position text not null check (display_position in ('homepage_top', 'homepage_sidebar', 'shops_listing')),
+    start_date date not null,
+    end_date date not null,
+    contact_name text not null,
+    contact_email text not null,
+    contact_phone text,
+    status text not null default 'P' check (status in ('A', 'P', 'D')),
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+alter table advertisements add column if not exists link_url text;

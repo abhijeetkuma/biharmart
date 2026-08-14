@@ -14,6 +14,11 @@ type Market = {
   name: string;
 };
 
+type Mall = {
+  id: number;
+  name: string;
+};
+
 type Brand = {
   id: number;
   name: string;
@@ -25,15 +30,17 @@ export default async function NewShopPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const [categoriesResult, marketsResult, brandsResult, statesResult, citiesResult] = await Promise.all([
+  const [categoriesResult, marketsResult, mallsResult, brandsResult, statesResult, citiesResult] = await Promise.all([
     connectionPool.query("select id, name from categories order by name"),
     connectionPool.query("select id, name from markets order by name"),
+    connectionPool.query("select id, name from malls order by name"),
     connectionPool.query("select id, name from brands order by name"),
     connectionPool.query("select sid, statename from states where status = 'A' order by statename"),
     connectionPool.query("select cid, cityname, stateid from citys where status = 'A' order by cityname"),
   ]);
   const categories: Category[] = categoriesResult.rows;
   const markets: Market[] = marketsResult.rows;
+  const malls: Mall[] = mallsResult.rows;
   const brands: Brand[] = brandsResult.rows;
   const states: StateOption[] = statesResult.rows;
   const cities: CityOption[] = citiesResult.rows;
@@ -50,6 +57,7 @@ export default async function NewShopPage({
       <ShopForm
         categories={categories}
         markets={markets}
+        malls={malls}
         brands={brands}
         states={states}
         cities={cities}
