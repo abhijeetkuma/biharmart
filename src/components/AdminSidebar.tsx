@@ -62,6 +62,10 @@ const menuGroups = [
       { href: "/admin/advertisements/new", label: "Add New Advertisement" },
     ],
   },
+  {
+    title: "Jobs",
+    links: [{ href: "/admin/jobs", label: "Jobs List" }],
+  },
 ];
 
 export default function AdminSidebar() {

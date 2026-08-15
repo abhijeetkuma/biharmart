@@ -358,3 +358,35 @@ begin
   alter table advertisements add constraint advertisements_display_position_check
     check (display_position in ('homepage_top', 'homepage_sidebar', 'listings_page'));
 end $$;
+
+create table if not exists jobs (
+    id serial primary key,
+    user_id integer not null references users(id) on delete cascade,
+    title text not null,
+    slug text unique not null,
+    description text,
+    skills_required text,
+    experience text,
+    positions integer not null default 1,
+    location text,
+    status text not null default 'P' check (status in ('A', 'P', 'D')),
+    job_status text not null default 'open' check (job_status in ('open', 'closed')),
+    views_count integer not null default 0,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+alter table jobs add column if not exists views_count integer not null default 0;
+
+create table if not exists job_applications (
+    id serial primary key,
+    job_id integer not null references jobs(id) on delete cascade,
+    name text not null,
+    email text not null,
+    phone text not null,
+    message text,
+    resume_url text,
+    created_at timestamptz not null default now()
+);
+
+alter table job_applications add column if not exists resume_url text;
