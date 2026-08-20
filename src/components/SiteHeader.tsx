@@ -12,8 +12,8 @@ const navLinks = [
   { href: "/categories", label: "Categories" },
   { href: "/markets", label: "Markets" },
   { href: "/malls", label: "Malls & Complex" },
+  { href: "/brands", label: "Brands" },
   { href: "/jobs", label: "Jobs" },
-  { href: "/company", label: "Company" },
 ];
 
 function SearchForm({ className }: { className?: string }) {

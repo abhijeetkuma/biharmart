@@ -45,7 +45,7 @@ const fallbackSlides: HeroSlide[] = [
     title: "Get your business listed",
     subtitle: "List your business on Bihar Mart and reach customers searching nearby.",
     image: null,
-    href: "/company",
+    href: "/dashboard/listings/new",
     ctaLabel: "Learn More",
   },
 ];
@@ -125,7 +125,7 @@ export default async function Home() {
             { label: "Business Listings", value: stats.listings, href: "/listings" },
             { label: "Categories", value: stats.categories, href: "/categories" },
             { label: "Markets", value: stats.markets, href: "/markets" },
-            { label: "Brands", value: stats.brands, href: "/listings" },
+            { label: "Brands", value: stats.brands, href: "/brands" },
           ].map((item) => (
             <Link
               key={item.label}
@@ -236,7 +236,7 @@ export default async function Home() {
             {brands.map((brand) => (
               <Link
                 key={brand.id}
-                href="/listings"
+                href={`/brands/${brand.slug}`}
                 className={`${cardClass} flex items-center gap-3 px-4 py-3 hover:border-gray-400 hover:shadow-sm transition-all`}
               >
                 {brand.image ? (
@@ -259,7 +259,7 @@ export default async function Home() {
             Get listed on Bihar Mart and let customers find you across business listings, categories and markets.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 mt-2 w-full sm:w-auto">
-            <Link href="/company" className={`${primaryButtonClass} w-full sm:w-auto`}>
+            <Link href="/dashboard/listings/new" className={`${primaryButtonClass} w-full sm:w-auto`}>
               Get in Touch
             </Link>
             <Link href="/listings" className={`${secondaryButtonClass} w-full sm:w-auto`}>
