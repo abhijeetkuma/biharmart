@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { badgeClass, cardClass, containerClass, inputClass, primaryButtonClass } from "@/lib/siteUi";
 import ListingCard, { type ListingCardData } from "@/components/ListingCard";
+import { buildMetadata } from "@/lib/site";
 import { logSearch } from "@/lib/search";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Search Biharmart",
+  description: "Search businesses, categories, markets and brands across Bihar.",
+  path: "/search",
+  noindex: true,
+});
 import { CITY_JOIN_SQL, CITY_NAME_EXPR, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/listings";
 import connectionPool from "../../../../db";
 

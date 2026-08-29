@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cardClass, containerClass } from "@/lib/siteUi";
+import { buildMetadata } from "@/lib/site";
 import connectionPool from "../../../../db";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Brands & Authorised Dealers in Bihar",
+  description:
+    "Find authorised dealers, distributors and outlets for popular brands across Bihar. Browse by brand to see the businesses that stock or service it.",
+  path: "/brands",
+});
 
 type Brand = {
   id: number;

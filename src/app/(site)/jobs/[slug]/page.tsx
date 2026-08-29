@@ -1,17 +1,15 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { badgeClass, containerClass } from "@/lib/siteUi";
 import JobViewTracker from "@/components/JobViewTracker";
 import JobApplyModal from "@/components/JobApplyModal";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import { jobPostingLd } from "@/lib/jsonld";
+import { buildMetadata } from "@/lib/site";
 import connectionPool from "../../../../../db";
 
-export default async function JobDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-
+async function getJob(slug: string) {
   const result = await connectionPool.query(
     `select j.id, j.slug, j.title, j.description, j.skills_required, j.experience, j.positions, j.location,
        j.job_status, j.views_count, j.created_at, u.name as posted_by
@@ -20,16 +18,51 @@ export default async function JobDetailPage({
      where j.slug = $1 and j.status = 'A'`,
     [slug]
   );
-  const job = result.rows[0];
+  return result.rows[0] ?? null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const job = await getJob(slug);
+  if (!job) return {};
+
+  return buildMetadata({
+    title: `${job.title}${job.location ? ` — ${job.location}` : ""} | Jobs`,
+    description:
+      job.description ||
+      `${job.title} vacancy${job.location ? ` in ${job.location}` : ""}${job.experience ? `, ${job.experience} experience` : ""}. Apply on Biharmart.`,
+    path: `/jobs/${slug}`,
+    type: "article",
+    noindex: job.job_status !== "open",
+  });
+}
+
+export default async function JobDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+
+  const job = await getJob(slug);
   if (!job) notFound();
 
   return (
     <div className={`${containerClass} py-10 sm:py-14 max-w-3xl mx-auto`}>
       <JobViewTracker slug={job.slug} />
+      <JsonLd data={jobPostingLd(job)} />
 
-      <Link href="/jobs" className="text-sm font-medium text-black hover:underline">
-        &larr; Back to Jobs
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Jobs", href: "/jobs" },
+          { label: job.title },
+        ]}
+      />
 
       <div className="mt-4 mb-6">
         <div className="flex items-start justify-between gap-3 flex-wrap">

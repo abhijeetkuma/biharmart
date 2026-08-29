@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cardClass, containerClass } from "@/lib/siteUi";
+import { buildMetadata } from "@/lib/site";
 import connectionPool from "../../../../db";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Malls & Shopping Complexes in Bihar",
+  description:
+    "Discover shopping malls and commercial complexes across Bihar and the stores, showrooms and outlets inside them, with locations and contact details.",
+  path: "/malls",
+});
 
 type Mall = {
   id: number;

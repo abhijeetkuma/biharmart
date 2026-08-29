@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { buildMetadata, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 import HeroSlider, { type HeroSlide } from "@/components/HeroSlider";
 import AdvertisementBanner from "@/components/AdvertisementBanner";
 import ListingCard, { type ListingCardData } from "@/components/ListingCard";
@@ -43,12 +45,19 @@ const fallbackSlides: HeroSlide[] = [
     id: "list-your-listing",
     eyebrow: "For business owners",
     title: "Get your business listed",
-    subtitle: "List your business on Bihar Mart and reach customers searching nearby.",
+    subtitle: "List your business on Biharmart and reach customers searching nearby.",
     image: null,
     href: "/dashboard/listings/new",
     ctaLabel: "Learn More",
   },
 ];
+
+export const metadata: Metadata = buildMetadata({
+  title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+  description:
+    "Discover businesses, shops, offices, markets, malls and brands across Bihar. Search by category, market or area and find contact details, addresses, opening hours and reviews.",
+  path: "/",
+});
 
 type StatsRow = { listings: number; categories: number; markets: number; brands: number };
 
@@ -256,7 +265,7 @@ export default async function Home() {
         <div className={`${cardClass} px-6 py-10 sm:py-14 text-center flex flex-col items-center gap-4`}>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-black">Own a business in Bihar?</h2>
           <p className="text-sm sm:text-base text-gray-600 max-w-xl">
-            Get listed on Bihar Mart and let customers find you across business listings, categories and markets.
+            Get listed on Biharmart and let customers find you across business listings, categories and markets.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 mt-2 w-full sm:w-auto">
             <Link href="/dashboard/listings/new" className={`${primaryButtonClass} w-full sm:w-auto`}>

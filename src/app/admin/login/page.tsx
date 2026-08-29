@@ -11,7 +11,7 @@ export default async function AdminLogin({
     <div className="min-h-screen flex items-center justify-center bg-admin-bg p-8 font-sans">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <p className="text-2xl font-semibold tracking-tight text-admin-ink">Bihar Mart</p>
+          <p className="text-2xl font-semibold tracking-tight text-admin-ink">Biharmart</p>
           <p className="text-sm text-admin-ink-subtle">Admin Panel</p>
         </div>
         <form action="/api/admin/login" method="POST" className={`${cardClass} flex flex-col gap-4 p-8`}>

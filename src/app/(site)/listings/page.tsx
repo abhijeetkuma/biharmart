@@ -1,11 +1,23 @@
+import type { Metadata } from "next";
 import { containerClass, cardClass } from "@/lib/siteUi";
 import ListingsGrid from "@/components/ListingsGrid";
 import ListingFilters from "@/components/ListingFilters";
+import type { ListingCardData } from "@/components/ListingCard";
 import AdvertisementBanner from "@/components/AdvertisementBanner";
+import JsonLd from "@/components/JsonLd";
+import { itemListLd } from "@/lib/jsonld";
+import { buildMetadata } from "@/lib/site";
 import { countListings, fetchListings, type ListingsFilters } from "@/lib/listings";
 import connectionPool from "../../../../db";
 
 const INITIAL_PAGE_SIZE = 60;
+
+export const metadata: Metadata = buildMetadata({
+  title: "Business Listings in Bihar",
+  description:
+    "Browse every business listed on Biharmart. Filter by category, market, mall, area or pincode to find shops, offices and service providers across Bihar with contact details and reviews.",
+  path: "/listings",
+});
 
 type Category = { id: number; name: string };
 type Market = { id: number; name: string };
@@ -39,6 +51,14 @@ export default async function Listings({
 
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
+      {listings.length > 0 && (
+        <JsonLd
+          data={itemListLd(
+            "Business Listings in Bihar",
+            (listings as ListingCardData[]).map((listing) => `/listings/${listing.slug}`)
+          )}
+        />
+      )}
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">Business Listings</h1>
         <p className="text-sm text-gray-600 mt-1">

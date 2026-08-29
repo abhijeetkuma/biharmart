@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { containerClass, primaryButtonClass } from "@/lib/siteUi";
+import { buildMetadata } from "@/lib/site";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Log In",
+  description: "Log in to your Biharmart account to manage your business listings, enquiries and reviews.",
+  path: "/login",
+  noindex: true,
+});
 
 export default async function LoginPage({
   searchParams,

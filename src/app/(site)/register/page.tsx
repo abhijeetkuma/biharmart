@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { containerClass, primaryButtonClass } from "@/lib/siteUi";
+import { buildMetadata } from "@/lib/site";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Create an Account",
+  description: "Create a free Biharmart account to list your business and reach customers across Bihar.",
+  path: "/register",
+  noindex: true,
+});
 
 const fieldClass =
   "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-black";

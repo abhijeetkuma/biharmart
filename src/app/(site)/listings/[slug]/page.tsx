@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { badgeClass, containerClass } from "@/lib/siteUi";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
 import ListingViewTracker from "@/components/ListingViewTracker";
 import ListingDetailTabs from "@/components/ListingDetailTabs";
 import EnquiryModal from "@/components/EnquiryModal";
 import ReviewsSection from "@/components/ReviewsSection";
+import { listingLd } from "@/lib/jsonld";
+import { buildMetadata } from "@/lib/site";
 import {
   stripHtml,
   CITY_JOIN_SQL,
@@ -37,6 +41,9 @@ type Listing = {
   meta_description: string | null;
   meta_keywords: string | null;
   views_count: number;
+  primary_image: string | null;
+  rating_avg: number | null;
+  rating_count: number;
 };
 
 type ListingImage = {
@@ -48,7 +55,10 @@ type ListingImage = {
 async function getListing(slug: string) {
   const result = await connectionPool.query(
     `select s.*, s.brif_description as brief_description, s.sevices as services, s.contactperson as contact_person,
-       ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL}
+       ${CITY_SELECT_SQL}, ${STATE_SELECT_SQL},
+       (select image_url from listing_images si where si.listing_id = s.id order by is_primary desc, id asc limit 1) as primary_image,
+       (select avg(rating)::float from reviews r where r.listing_id = s.id and r.status = 'A') as rating_avg,
+       (select count(*)::int from reviews r where r.listing_id = s.id and r.status = 'A') as rating_count
      from listings s
      ${CITY_JOIN_SQL}
      ${STATE_JOIN_SQL}
@@ -67,11 +77,20 @@ export async function generateMetadata({
   const listing = await getListing(slug);
   if (!listing) return {};
 
-  return {
-    title: listing.meta_title || listing.name,
-    description: listing.meta_description || listing.brief_description || stripHtml(listing.description) || undefined,
-    keywords: listing.meta_keywords || undefined,
-  };
+  const location = [listing.area, listing.city, listing.state].filter(Boolean).join(", ");
+
+  return buildMetadata({
+    title: listing.meta_title || (location ? `${listing.name} — ${location}` : listing.name),
+    description:
+      listing.meta_description ||
+      listing.brief_description ||
+      stripHtml(listing.description) ||
+      `${listing.name}${location ? ` in ${location}` : ""}. Find address, contact number, opening hours and reviews on Biharmart.`,
+    keywords: listing.meta_keywords,
+    path: `/listings/${slug}`,
+    images: [listing.primary_image],
+    type: "profile",
+  });
 }
 
 export default async function ListingDetailPage({
@@ -106,12 +125,42 @@ export default async function ListingDetailPage({
   const brands: { id: number; name: string }[] = brandsResult.rows;
   const categories: { id: number; name: string }[] = categoriesResult.rows;
 
+  const structuredData = listingLd({
+    name: listing.name,
+    slug: listing.slug,
+    description: listing.brief_description || stripHtml(listing.description),
+    address: listing.address,
+    area: listing.area,
+    landmark: listing.landmark,
+    city: listing.city,
+    state: listing.state,
+    pincode: listing.pincode,
+    phone: listing.phone,
+    email: listing.email,
+    website: listing.website,
+    images: images.map((image) => image.image_url),
+    categories: categories.map((category) => category.name),
+    hours,
+    rating:
+      listing.rating_count > 0 && listing.rating_avg != null
+        ? { value: listing.rating_avg, count: listing.rating_count }
+        : null,
+  });
+
   return (
     <div className={`${containerClass} py-10 sm:py-14 max-w-3xl`}>
+      <JsonLd data={structuredData} />
       <ListingViewTracker slug={listing.slug} />
-      <Link href="/listings" className="text-sm font-medium text-black hover:underline">
-        &larr; Back to Business Listings
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Business Listings", href: "/listings" },
+          ...(categories[0]
+            ? [{ label: categories[0].name, href: `/listings?category=${categories[0].id}` }]
+            : []),
+          { label: listing.name },
+        ]}
+      />
 
       <div className="mt-4 flex items-start justify-between gap-4 flex-wrap">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#FFAB00]">{listing.name}</h1>

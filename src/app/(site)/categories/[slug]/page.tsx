@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cardClass, containerClass } from "@/lib/siteUi";
 import ListingCard, { type ListingCardData } from "@/components/ListingCard";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import { collectionPageLd, itemListLd } from "@/lib/jsonld";
+import { buildMetadata } from "@/lib/site";
 import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/listings";
 import connectionPool from "../../../../../db";
 
@@ -23,11 +26,14 @@ export async function generateMetadata({
   const category = await getCategory(slug);
   if (!category) return {};
 
-  return {
-    title: category.meta_title || category.name,
-    description: category.meta_description || undefined,
-    keywords: category.meta_keywords || undefined,
-  };
+  return buildMetadata({
+    title: category.meta_title || `${category.name} in Bihar`,
+    description:
+      category.meta_description ||
+      `Find ${category.name.toLowerCase()} businesses across Bihar on Biharmart, with addresses, phone numbers, opening hours and customer reviews.`,
+    keywords: category.meta_keywords,
+    path: `/categories/${slug}`,
+  });
 }
 
 export default async function CategoryListingsPage({
@@ -58,9 +64,21 @@ export default async function CategoryListingsPage({
 
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
-      <Link href="/categories" className="text-sm font-medium text-black hover:underline">
-        &larr; Back to Categories
-      </Link>
+      <JsonLd
+        data={[
+          collectionPageLd(`${category.name} in Bihar`, `/categories/${slug}`, category.meta_description),
+          ...(listings.length > 0
+            ? [itemListLd(`${category.name} businesses`, listings.map((l) => `/listings/${l.slug}`))]
+            : []),
+        ]}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Categories", href: "/categories" },
+          { label: category.name },
+        ]}
+      />
 
       <div className="mt-4 mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-[#FFAB00]">{category.name}</h1>

@@ -1,9 +1,45 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cardClass, containerClass } from "@/lib/siteUi";
 import ListingCard, { type ListingCardData } from "@/components/ListingCard";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import { collectionPageLd, itemListLd } from "@/lib/jsonld";
+import { buildMetadata } from "@/lib/site";
 import { CITY_JOIN_SQL, CITY_SELECT_SQL, STATE_JOIN_SQL, STATE_SELECT_SQL } from "@/lib/listings";
 import connectionPool from "../../../../../db";
+
+async function getMarket(slug: string) {
+  const result = await connectionPool.query(
+    `select id, name, about_us, banner_image, address, city, state,
+       meta_title, meta_description, meta_keywords
+     from markets where slug = $1`,
+    [slug]
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const market = await getMarket(slug);
+  if (!market) return {};
+
+  const where = [market.city, market.state].filter(Boolean).join(", ");
+  return buildMetadata({
+    title: market.meta_title || `${market.name}${where ? ` — ${where}` : ""}`,
+    description:
+      market.meta_description ||
+      market.about_us ||
+      `Businesses in ${market.name}${where ? `, ${where}` : ""}. Explore the shops and service providers in this market on Biharmart with contact details and reviews.`,
+    keywords: market.meta_keywords,
+    path: `/markets/${slug}`,
+    images: [market.banner_image],
+  });
+}
 
 export default async function MarketListingsPage({
   params,
@@ -12,11 +48,7 @@ export default async function MarketListingsPage({
 }) {
   const { slug } = await params;
 
-  const marketResult = await connectionPool.query(
-    "select id, name, banner_image, address, city, state from markets where slug = $1",
-    [slug]
-  );
-  const market = marketResult.rows[0];
+  const market = await getMarket(slug);
   if (!market) notFound();
 
   const listingsResult = await connectionPool.query(
@@ -38,9 +70,22 @@ export default async function MarketListingsPage({
 
   return (
     <div className={`${containerClass} py-10 sm:py-14`}>
-      <Link href="/markets" className="text-sm font-medium text-black hover:underline">
-        &larr; Back to Markets
-      </Link>
+      <JsonLd
+        data={[
+          collectionPageLd(market.name, `/markets/${slug}`, market.about_us || market.meta_description),
+          ...(listings.length > 0
+            ? [itemListLd(`Businesses in ${market.name}`, listings.map((l) => `/listings/${l.slug}`))]
+            : []),
+        ]}
+      />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Markets", href: "/markets" },
+          { label: market.name },
+        ]}
+      />
+      <div className="mt-4" />
 
       {market.banner_image ? (
         <div className="relative mt-4 mb-8 h-48 sm:h-64 md:h-80 w-full overflow-hidden rounded-xl border border-gray-200">

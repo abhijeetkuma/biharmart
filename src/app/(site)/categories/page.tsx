@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cardClass, containerClass } from "@/lib/siteUi";
+import { buildMetadata } from "@/lib/site";
 import connectionPool from "../../../../db";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Business Categories in Bihar",
+  description:
+    "Browse businesses in Bihar by category — retailers, wholesalers, service providers, healthcare, education, automobiles and more. Each category lists verified businesses with contact details.",
+  path: "/categories",
+});
 
 type Category = {
   id: number;

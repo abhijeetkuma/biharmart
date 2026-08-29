@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cardClass, containerClass } from "@/lib/siteUi";
+import { buildMetadata } from "@/lib/site";
 import connectionPool from "../../../../db";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Jobs in Bihar",
+  description:
+    "Current job openings posted by businesses listed on Biharmart. Browse roles across Bihar by location, experience and skills, and apply directly.",
+  path: "/jobs",
+});
 
 type Job = {
   id: number;

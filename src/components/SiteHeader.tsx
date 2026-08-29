@@ -216,7 +216,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200">
       <div className={`${containerClass} flex items-center gap-4 h-16`}>
         <Link href="/" className="flex items-center gap-2 shrink-0" onClick={() => setOpen(false)}>
-          <Image src="/logo.png" alt="Bihar Mart" width={140} height={58} className="h-8 w-auto" priority />
+          <Image src="/logo.png" alt="Biharmart" width={140} height={58} className="h-8 w-auto" priority />
         </Link>
 
         <SearchForm className="hidden md:block flex-1 max-w-md" />

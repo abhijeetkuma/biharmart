@@ -47,7 +47,7 @@ export default async function SiteFooter() {
     <footer className="border-t border-gray-200 bg-gray-50 mt-16">
       <div className={`${containerClass} py-10 grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5`}>
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-          <p className="text-sm font-semibold text-black">Bihar Mart</p>
+          <p className="text-sm font-semibold text-black">Biharmart</p>
           <p className="mt-2 text-sm text-gray-600">
             Directory of business listings, offices and companies across Bihar.
           </p>
@@ -71,7 +71,7 @@ export default async function SiteFooter() {
 
       <div className="border-t border-gray-200">
         <div className={`${containerClass} py-4 flex flex-col sm:flex-row items-center justify-between gap-2`}>
-          <p className="text-sm text-black">&copy; {new Date().getFullYear()} Bihar Mart. All rights reserved.</p>
+          <p className="text-sm text-black">&copy; {new Date().getFullYear()} Biharmart. All rights reserved.</p>
           <Link href="/advertise-with-us" className="text-sm font-medium text-black hover:underline">
             Advertise With Us
           </Link>

@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import { containerClass, inputClass, labelClass, primaryButtonClass } from "@/lib/siteUi";
 import { ADVERTISEMENT_POSITIONS } from "@/lib/advertisements";
+import { buildMetadata } from "@/lib/site";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Advertise With Us",
+  description:
+    "Promote your business to customers across Bihar. Book homepage and listing-page ad placements on Biharmart — submit your details and our team will get in touch.",
+  path: "/advertise-with-us",
+});
 
 export default async function AdvertiseWithUsPage({
   searchParams,

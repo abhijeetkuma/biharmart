@@ -75,7 +75,7 @@ export default function AdminSidebar() {
     <aside className="w-64 shrink-0 min-h-screen bg-admin-surface border-r border-admin-border text-admin-ink-muted p-5 flex flex-col justify-between font-sans">
       <div>
         <div className="mb-8 px-2">
-          <p className="text-lg font-semibold tracking-tight text-admin-ink">Bihar Mart</p>
+          <p className="text-lg font-semibold tracking-tight text-admin-ink">Biharmart</p>
           <p className="text-xs text-admin-ink-subtle">Admin Panel</p>
         </div>
         <nav className="flex flex-col gap-6">

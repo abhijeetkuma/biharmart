@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cardClass, containerClass } from "@/lib/siteUi";
+import { buildMetadata } from "@/lib/site";
 import connectionPool from "../../../../db";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Markets & Business Hubs in Bihar",
+  description:
+    "Explore established markets and business hubs across Bihar. See the shops, wholesalers and service providers operating in each market, with addresses and contact details.",
+  path: "/markets",
+});
 
 type Market = {
   id: number;
