@@ -70,15 +70,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        
         <Script
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-TCT2G6"
-          strategy="afterInteractive"
-        />
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-TCT2G6" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
+            gtag('config', 'UA-17088769-1');
           `}
         </Script>
       </head>
